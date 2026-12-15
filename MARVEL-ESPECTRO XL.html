@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARVEL-ESPECTRO XL — Diagnóstico Psico-Multiversal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #050509;
+      --bg-card: #0e0f17;
+      --bg-elevated: #151724;
+      --clip: polygon(14px 0%, calc(100% - 14px) 0%, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0% calc(100% - 14px), 0% 14px);
+      --clip-sm: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+      --accent-red: #ed1d24;
+      --accent-cyan: #00d4ff;
+      --accent-gold: #f5b727;
+      --accent-purple: #9d4edd;
+      --accent-emerald: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #f3f5fa;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-hud {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fundo tático animado */
+    .tactical-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 14% 14%, rgba(237, 29, 36, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(0, 212, 255, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(157, 78, 221, 0.12), transparent 45%),
+        var(--bg-void);
+    }
+
+    .tactical-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      animation: gridShift 28s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridShift {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-22px, -14px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .view-animate {
+      animation: viewFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Cartões HUD */
+    .hud-panel {
+      background: linear-gradient(155deg, rgba(21, 23, 36, 0.95), rgba(14, 15, 23, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      clip-path: var(--clip);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-panel:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .hud-subcard {
+      background: linear-gradient(160deg, rgba(24, 27, 42, 0.9), rgba(14, 15, 23, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      clip-path: var(--clip-sm);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .hud-subcard:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 212, 255, 0.38);
+      box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Botões HUD e efeito ripple */
+    .hud-btn {
+      position: relative;
+      overflow: hidden;
+      clip-path: var(--clip-sm);
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.32);
+      transform: scale(0);
+      animation: rippleExpand 0.55s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleExpand {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Seletor de Modo */
+    .mode-card.active-mode {
+      background: linear-gradient(135deg, rgba(237, 29, 36, 0.22), rgba(0, 212, 255, 0.16));
+      border-color: rgba(0, 212, 255, 0.7);
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.18);
+    }
+
+    /* Cursor deslizante 0-10 */
+    input[type="range"].spectrum-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].spectrum-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ffffff, #00d4ff);
+      border: 2px solid #050509;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.75);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    input[type="range"].spectrum-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].spectrum-range::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ffffff, #00d4ff);
+      border: 2px solid #050509;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.75);
+      cursor: pointer;
+    }
+
+    /* Caixa de retrato verificado e ocultação limpa */
+    .portrait-box {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, rgba(0, 212, 255, 0.14), rgba(14, 15, 23, 0.96) 75%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      clip-path: var(--clip-sm);
+      transition: all 0.25s ease;
+    }
+
+    .portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    /* Oculta limpidamente a caixa quando não há ilustração verificada sem partir o layout */
+    .photo-empty-clean {
+      display: none !important;
+    }
+
+    /* Barras de comparação nos 5 pilares */
+    .pillar-bar-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: visible;
+    }
+
+    .pillar-bar-user {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pillar-dot {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      border: 2px solid #050509;
+      z-index: 3;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+    }
+
+    .pillar-dot:hover {
+      transform: translate(-50%, -50%) scale(1.28);
+    }
+
+    .dot-rival {
+      background-color: #00d4ff;
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.95);
+    }
+
+    .dot-nemesis {
+      background-color: #ed1d24;
+      box-shadow: 0 0 10px rgba(237, 29, 36, 0.95);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#ed1d24] selection:text-white">
+  <div class="tactical-backdrop"></div>
+  <div class="tactical-grid"></div>
+
+  <!-- Notificação tática não-bloqueante -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm hud-panel px-4 py-3 text-xs sm:text-sm font-semibold text-white shadow-2xl border-l-4 border-[#00d4ff]">
+    <div class="flex items-center gap-2.5">
+      <span id="toastIndicator" class="h-2.5 w-2.5 rounded-full bg-[#00d4ff] shrink-0"></span>
+      <span id="toastMessage">Pronto.</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Superior -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#050509]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <button id="headerLogoBtn" type="button" class="hud-btn flex items-center gap-3 px-2 py-1 text-left">
+        <span class="flex h-9 w-9 items-center justify-center bg-[#ed1d24] font-mono-hud text-sm font-black text-white shadow-lg shadow-[#ed1d24]/30" style="clip-path: var(--clip-sm);">
+          MX
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-black tracking-wider text-white">MARVEL-ESPECTRO <span class="text-[#00d4ff]">XL</span></span>
+            <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-[10px] font-bold text-[#f5b727]">PT-PT</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Diagnóstico Psico-Multiversal • 50 Ícones Marvel</p>
+        </div>
+      </button>
+
+      <nav class="flex flex-wrap items-center gap-2">
+        <button id="headerMenuBtn" type="button" class="hud-btn border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-200 hover:border-[#00d4ff]/50 hover:text-white">
+          Menu
+        </button>
+        <button id="headerCatalogBtn" type="button" class="hud-btn border border-[#9d4edd]/40 bg-[#9d4edd]/15 px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#d8b4fe] hover:bg-[#9d4edd]/25">
+          Catálogo (50)
+        </button>
+        <button id="headerAudioBtn" type="button" class="hud-btn flex items-center gap-1.5 border border-[#00d4ff]/40 bg-[#00d4ff]/10 px-3 py-2 font-mono-hud text-xs font-bold text-[#00d4ff] hover:bg-[#00d4ff]/20">
+          <span id="audioStateDot" class="h-2 w-2 rounded-full bg-[#10b981]"></span>
+          <span id="audioStateText">ÁUDIO HUD: ON</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: MENU INICIAL                                                 -->
+    <!-- ===================================================================== -->
+    <section id="viewMenu" class="space-y-6 view-animate">
+      <div class="hud-panel relative overflow-hidden p-6 sm:p-8">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#ed1d24]/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-[#00d4ff]/12 blur-3xl"></div>
+
+        <div class="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-flex items-center gap-2 rounded-full border border-[#00d4ff]/35 bg-[#00d4ff]/10 px-3 py-1 font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#00d4ff]">
+              <span class="h-2 w-2 rounded-full bg-[#10b981]"></span>
+              Matriz de Calibração Multiversal
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.08]">
+              Mapeia a tua Assinatura no <span class="bg-gradient-to-r from-[#ed1d24] via-[#f5b727] to-[#00d4ff] bg-clip-text text-transparent">Multiverso Marvel</span>
+            </h1>
+            <p class="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
+              Responde numa escala interativa de <strong class="text-white">0 a 10</strong> ao longo de <strong class="text-white">5 pilares psicológicos</strong> e cruza o teu perfil com os <strong class="text-white">50 personagens mais emblemáticos da Marvel</strong>, descobrindo a tua correspondência <strong class="text-[#00d4ff]">#1</strong>, o teu <strong class="text-[#ed1d24]">Nêmesis</strong> e a análise detalhada por pilar.
+            </p>
+          </div>
+
+          <div class="lg:col-span-4 grid grid-cols-3 gap-3">
+            <div class="hud-subcard p-3.5 text-center">
+              <div class="font-mono-hud text-2xl sm:text-3xl font-black text-[#00d4ff]">50</div>
+              <div class="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Ícones</div>
+            </div>
+            <div class="hud-subcard p-3.5 text-center">
+              <div class="font-mono-hud text-2xl sm:text-3xl font-black text-[#f5b727]">120</div>
+              <div class="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Questões</div>
+            </div>
+            <div class="hud-subcard p-3.5 text-center">
+              <div class="font-mono-hud text-2xl sm:text-3xl font-black text-[#10b981]">5</div>
+              <div class="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilares</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Coluna Esquerda: Modos + Controlo -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="hud-panel p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#f5b727]">Passo 01 • Duração</span>
+                <h2 class="text-lg font-extrabold text-white">Seleciona o Modo de Avaliação</h2>
+              </div>
+              <span id="menuModeBadge" class="rounded border border-[#00d4ff]/40 bg-[#00d4ff]/15 px-2.5 py-1 font-mono-hud text-xs font-bold text-[#00d4ff]">
+                120 QUESTÕES
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="modeCardsContainer">
+              <button type="button" data-mode="30" class="mode-card hud-btn border border-white/10 bg-[#151724] p-3.5 text-center">
+                <div class="font-mono-hud text-2xl font-black text-white">30</div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#00d4ff]">Reconhecimento</div>
+                <div class="mt-1 text-[11px] text-slate-400">6 questões por pilar</div>
+              </button>
+
+              <button type="button" data-mode="60" class="mode-card hud-btn border border-white/10 bg-[#151724] p-3.5 text-center">
+                <div class="font-mono-hud text-2xl font-black text-white">60</div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#f5b727]">Operação Média</div>
+                <div class="mt-1 text-[11px] text-slate-400">12 questões por pilar</div>
+              </button>
+
+              <button type="button" data-mode="120" class="mode-card active-mode hud-btn border border-white/10 bg-[#151724] p-3.5 text-center">
+                <div class="font-mono-hud text-2xl font-black text-white">120</div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#ed1d24]">Arquivo Total</div>
+                <div class="mt-1 text-[11px] font-semibold text-[#10b981]">24 questões por pilar</div>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between rounded-lg border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs">
+              <span id="savedStatusLabel" class="text-slate-300">Sem respostas guardadas de momento.</span>
+              <span id="savedStatusPct" class="font-mono-hud font-bold text-[#10b981]">0%</span>
+            </div>
+          </div>
+
+          <div class="hud-panel p-5 sm:p-6 space-y-4">
+            <div>
+              <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#00d4ff]">Passo 02 • Operação</span>
+              <h2 class="text-lg font-extrabold text-white">Comandos de Execução</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button id="btnStartTest" type="button" class="hud-btn flex items-center justify-center gap-2 bg-gradient-to-r from-[#ed1d24] to-[#c41118] px-4 py-3.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-lg shadow-[#ed1d24]/30 hover:brightness-110">
+                <span>▶</span>
+                <span>Começar Teste</span>
+              </button>
+
+              <button id="btnContinueTest" type="button" class="hud-btn flex items-center justify-center gap-2 border border-[#00d4ff]/50 bg-[#00d4ff]/15 px-4 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#00d4ff] hover:bg-[#00d4ff]/25 disabled:opacity-40 disabled:pointer-events-none">
+                <span>⏭</span>
+                <span id="btnContinueLabel">Continuar (0)</span>
+              </button>
+
+              <button id="btnSampleResult" type="button" class="hud-btn flex items-center justify-center gap-2 border border-[#f5b727]/50 bg-[#f5b727]/15 px-4 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#f5b727] hover:bg-[#f5b727]/25">
+                <span>✦</span>
+                <span>Ver Exemplo de Resultado</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <span class="text-[11px] text-slate-400">Ações protegidas (confirmação em 2 cliques):</span>
+              <div class="flex items-center gap-2">
+                <button id="btnRestartTwoClick" type="button" class="hud-btn border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-amber-400/50 hover:text-amber-300">
+                  Recomeçar
+                </button>
+                <button id="btnClearTwoClick" type="button" class="hud-btn border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-rose-500/50 hover:text-rose-300">
+                  Limpar Progresso
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Os 5 Pilares Psicológicos -->
+        <div class="lg:col-span-6 hud-panel p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#9d4edd]">Estrutura Psicométrica</span>
+            <h2 class="text-lg font-extrabold text-white">Os 5 Pilares do Espectro</h2>
+            <p class="mt-0.5 text-xs text-slate-400">Cada questão calibra um dos cinco eixos fundamentais de decisão e temperamento.</p>
+          </div>
+
+          <div id="menuPillarsContainer" class="space-y-2.5">
+            <!-- Gerado por JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: QUESTIONÁRIO INTERATIVO (ESCALA 0-10)                        -->
+    <!-- ===================================================================== -->
+    <section id="viewQuiz" class="hidden space-y-5 view-animate">
+      <div class="hud-panel p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quizModePill" class="rounded border border-[#ed1d24]/50 bg-[#ed1d24]/20 px-2.5 py-1 font-mono-hud text-xs font-bold text-[#ff767a]">
+              MODO 120
+            </span>
+            <span id="quizPillarPill" class="rounded px-2.5 py-1 font-mono-hud text-xs font-bold uppercase tracking-wider">
+              01. INTELECTO &amp; ESTRATÉGIA
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 font-mono-hud text-xs">
+            <span id="quizProgressCount" class="font-bold text-slate-200">Questão 1 / 120</span>
+            <span id="quizProgressPct" class="font-extrabold text-[#00d4ff]">0%</span>
+          </div>
+        </div>
+
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div id="quizProgressFill" class="h-full rounded-full bg-gradient-to-r from-[#ed1d24] via-[#f5b727] to-[#00d4ff] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="py-3 sm:py-5 space-y-2">
+          <p id="quizPillarHelper" class="font-mono-hud text-[11px] uppercase tracking-widest text-slate-400">
+            CALIBRAÇÃO DE VETOR • ESCALA 0 A 10
+          </p>
+          <h2 id="quizPromptText" class="text-xl sm:text-2xl font-extrabold leading-snug text-white">
+            A carregar questão...
+          </h2>
+        </div>
+
+        <!-- Controlo Deslizante + 11 Botões Clicáveis 0-10 -->
+        <div class="rounded-xl border border-white/10 bg-black/40 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400">0 — Nada a ver comigo</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="quizValueNumber" class="font-mono-hud text-3xl sm:text-4xl font-black text-[#00d4ff]">5</span>
+              <span class="font-mono-hud text-xs font-bold text-slate-400">/ 10</span>
+            </div>
+            <span class="text-xs font-semibold text-slate-400">10 — Define-me por completo</span>
+          </div>
+
+          <input id="quizRangeInput" type="range" min="0" max="10" step="1" value="5" class="spectrum-range" aria-label="Escala de 0 a 10" />
+
+          <div id="quizScaleButtons" class="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
+            <!-- 11 botões (0 a 10) gerados por JS -->
+          </div>
+        </div>
+
+        <!-- Navegação e Ferramentas -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="btnPrevQuestion" type="button" class="hud-btn border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-200 hover:bg-white/10 disabled:opacity-40">
+              ← Anterior
+            </button>
+            <button id="btnNextQuestion" type="button" class="hud-btn bg-[#00d4ff] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-[#050509] hover:brightness-110">
+              Seguinte →
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnRandomFill" type="button" class="hud-btn border border-[#f5b727]/45 bg-[#f5b727]/15 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#f5b727] hover:bg-[#f5b727]/25">
+              Preencher Aleatório
+            </button>
+            <button id="btnFinishNow" type="button" class="hud-btn border border-[#10b981]/45 bg-[#10b981]/15 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#34d399] hover:bg-[#10b981]/25">
+              Concluir Já
+            </button>
+            <button id="btnQuizBackMenu" type="button" class="hud-btn border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:text-white">
+              Menu
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400">
+          Atalhos rápidos: teclas <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">0</kbd> a <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">9</kbd> (ou <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">A</kbd> para 10), setas <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">←</kbd> <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">→</kbd> e <kbd class="rounded bg-white/10 px-1.5 py-0.5 font-mono-hud text-slate-200">Enter</kbd>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: SEQUÊNCIA CURTA DE REVELAÇÃO                                 -->
+    <!-- ===================================================================== -->
+    <section id="viewReveal" class="hidden space-y-6 view-animate">
+      <div class="hud-panel relative overflow-hidden p-8 sm:p-12 text-center">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,212,255,0.14),transparent_65%)]"></div>
+        <div class="relative z-10 mx-auto max-w-xl space-y-5">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#00d4ff]/40 bg-[#00d4ff]/10 px-3.5 py-1 font-mono-hud text-xs font-bold uppercase tracking-widest text-[#00d4ff]">
+            <span class="h-2 w-2 rounded-full bg-[#00d4ff] animate-ping"></span>
+            A Processar Vetores Multiversais
+          </div>
+          <h2 id="revealHeadline" class="text-2xl sm:text-3xl font-black text-white">
+            A triangular os 5 pilares psicológicos...
+          </h2>
+          <p id="revealSubline" class="text-xs sm:text-sm text-slate-300">
+            A comparar a tua assinatura 0–10 com os 50 ícones da Marvel.
+          </p>
+          <div class="h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div id="revealBar" class="h-full rounded-full bg-gradient-to-r from-[#ed1d24] via-[#f5b727] to-[#00d4ff] transition-all duration-300" style="width: 20%;"></div>
+          </div>
+          <div class="pt-2">
+            <button id="btnSkipReveal" type="button" class="hud-btn border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/20">
+              Saltar sequência e ver resultado agora →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: DOSSIÊ DE RESULTADOS INTERATIVO                              -->
+    <!-- ===================================================================== -->
+    <section id="viewResults" class="hidden space-y-6 view-animate">
+      <!-- Cabeçalho Principal do Dossiê -->
+      <div class="hud-panel relative overflow-hidden p-6 sm:p-8">
+        <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#00d4ff]/14 blur-3xl"></div>
+        <div class="pointer-events-none absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-[#ed1d24]/14 blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+            <div id="resTopPortraitFrame" class="portrait-box photo-empty-clean h-40 w-40 sm:h-44 sm:w-44 shrink-0 shadow-2xl">
+              <img id="resTopPortraitImg" alt="Ilustração do personagem #1" />
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="rounded border border-[#f5b727]/50 bg-[#f5b727]/15 px-2.5 py-0.5 font-mono-hud text-xs font-black text-[#f5b727]">
+                  CORRESPONDÊNCIA #1
+                </span>
+                <span id="resTopFactionBadge" class="rounded border border-[#9d4edd]/50 bg-[#9d4edd]/20 px-2.5 py-0.5 font-mono-hud text-xs font-bold text-[#d8b4fe]">
+                  FACÇÃO
+                </span>
+              </div>
+
+              <h1 id="resTopHeroName" class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                Personagem #1
+              </h1>
+              <p id="resTopCivilIdentity" class="font-mono-hud text-xs sm:text-sm font-bold text-[#00d4ff]">
+                Identidade Civil
+              </p>
+              <p id="resTopDescription" class="max-w-2xl text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Descrição concreta do perfil.
+              </p>
+
+              <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <div class="rounded-lg border border-[#00d4ff]/40 bg-[#00d4ff]/10 px-4 py-2">
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-[#00d4ff]">Afinidade Global</div>
+                  <div id="resAffinityValue" class="font-mono-hud text-2xl sm:text-3xl font-black text-white">0.0%</div>
+                </div>
+                <div class="rounded-lg border border-white/10 bg-black/40 px-4 py-2">
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Modo Avaliado</div>
+                  <div id="resModeTag" class="font-mono-hud text-lg font-extrabold text-slate-200">120 Q</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Métricas Exatas + Ações -->
+          <div class="lg:w-96 shrink-0 space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="hud-subcard p-3 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Lideranças #1</div>
+                <div id="metricLeads" class="mt-0.5 font-mono-hud text-lg sm:text-xl font-black text-[#f5b727]">0</div>
+              </div>
+              <div class="hud-subcard p-3 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Top-3</div>
+                <div id="metricTop3" class="mt-0.5 font-mono-hud text-lg sm:text-xl font-black text-[#00d4ff]">0</div>
+              </div>
+              <div class="hud-subcard p-3 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Pilares ≤ 2 pts</div>
+                <div id="metricClose" class="mt-0.5 font-mono-hud text-lg sm:text-xl font-black text-[#10b981]">0/5</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+              <button id="btnCopySummary" type="button" class="hud-btn flex items-center justify-center gap-2 bg-[#00d4ff] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#050509] hover:brightness-110">
+                <span>Copiar Resumo</span>
+              </button>
+              <button id="btnResultsRetake" type="button" class="hud-btn flex items-center justify-center gap-2 border border-[#ed1d24]/60 bg-[#ed1d24]/20 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#ed1d24]/35">
+                <span>Fazer Novo Teste</span>
+              </button>
+              <button id="btnResultsMenu" type="button" class="hud-btn flex items-center justify-center gap-2 border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-200 hover:bg-white/15">
+                <span>Voltar ao Menu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicação Concreta: Porquê este resultado -->
+      <div class="hud-panel p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#10b981]">Análise Psicométrica Concreta</span>
+            <h2 class="text-xl font-extrabold text-white">Porquê este resultado</h2>
+          </div>
+          <span id="whyArchetypePill" class="rounded border border-[#10b981]/40 bg-[#10b981]/15 px-3 py-1 font-mono-hud text-xs font-bold text-[#34d399]">
+            ARQUÉTIPO DOMINANTE
+          </span>
+        </div>
+
+        <div id="whyExplanationBox" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <!-- Gerado dinamicamente por JS -->
+        </div>
+      </div>
+
+      <!-- Comparação Visual Direta nos 5 Pilares (0-10) -->
+      <div class="hud-panel p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#00d4ff]">Comparação Direta • Escala 0–10</span>
+            <h2 class="text-xl font-extrabold text-white">Os 5 Pilares: Tu vs #1 e Nêmesis</h2>
+            <p class="text-xs text-slate-400">Alterna o foco abaixo para isolar a tua proximidade com o #1 ou o contraste com o teu Nêmesis.</p>
+          </div>
+
+          <div id="focusTabsGroup" class="inline-flex flex-wrap rounded-xl border border-white/10 bg-black/45 p-1 gap-1">
+            <button type="button" data-focus="both" class="focus-tab hud-btn rounded-lg bg-[#00d4ff] px-3 py-1.5 text-xs font-extrabold text-[#050509]">
+              Tu vs #1 &amp; Nêmesis
+            </button>
+            <button type="button" data-focus="rival" class="focus-tab hud-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+              Foco em #1
+            </button>
+            <button type="button" data-focus="nemesis" class="focus-tab hud-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+              Foco em Nêmesis
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-3 w-5 rounded bg-gradient-to-r from-[#00d4ff] to-[#9d4edd]"></span>
+            <span class="font-bold text-white">O teu perfil</span>
+          </div>
+          <div id="legendTop1Wrap" class="flex items-center gap-2">
+            <span class="inline-block h-3 w-3 rounded-full bg-[#00d4ff] shadow-[0_0_8px_#00d4ff]"></span>
+            <span class="text-slate-300">#1 Correspondência: <strong id="legendTop1Name" class="text-[#00d4ff]">—</strong></span>
+          </div>
+          <div id="legendNemesisWrap" class="flex items-center gap-2">
+            <span class="inline-block h-3 w-3 rounded-full bg-[#ed1d24] shadow-[0_0_8px_#ed1d24]"></span>
+            <span class="text-slate-300">Nêmesis no Multiverso: <strong id="legendNemesisName" class="text-[#ff6b70]">—</strong></span>
+          </div>
+        </div>
+
+        <div id="pillarsCompareRows" class="space-y-3.5">
+          <!-- 5 barras comparativas renderizadas por JS -->
+        </div>
+      </div>
+
+      <!-- Top 6 no Espectro com Filtros -->
+      <div class="hud-panel p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#f5b727]">Clica num cartão para abrir a inspeção comparativa</span>
+            <h2 class="text-xl font-extrabold text-white">Top 6 no Espectro</h2>
+          </div>
+
+          <div id="top6FiltersBar" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-cat="all" class="top6-cat-btn hud-btn border border-[#00d4ff]/50 bg-[#00d4ff]/20 px-3 py-1.5 text-xs font-bold text-[#00d4ff]">
+              Todos
+            </button>
+            <button type="button" data-cat="heroes" class="top6-cat-btn hud-btn border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+              Heróis
+            </button>
+            <button type="button" data-cat="mutants_cosmic" class="top6-cat-btn hud-btn border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+              Mutantes / Cósmico
+            </button>
+            <button type="button" data-cat="villains_anti" class="top6-cat-btn hud-btn border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+              Vilões / Anti-Heróis
+            </button>
+          </div>
+        </div>
+
+        <div id="top6CardsGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Cartões Top 6 renderizados por JS -->
+        </div>
+      </div>
+
+      <!-- Cartão do Nêmesis no Multiverso -->
+      <div class="hud-panel border border-[#ed1d24]/40 p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+            <div id="nemesisPortraitFrame" class="portrait-box photo-empty-clean h-28 w-28 sm:h-32 sm:w-32 shrink-0 border-[#ed1d24]/50">
+              <img id="nemesisPortraitImg" alt="Ilustração do Nêmesis" />
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="inline-block rounded border border-[#ed1d24]/50 bg-[#ed1d24]/20 px-2.5 py-0.5 font-mono-hud text-[11px] font-extrabold uppercase tracking-wider text-[#ff6b70]">
+                NÊMESIS NO MULTIVERSO • OPOSTO ESTRUTURAL
+              </span>
+              <h3 id="nemesisTitleName" class="text-2xl sm:text-3xl font-black text-white">Nêmesis</h3>
+              <p id="nemesisCivilText" class="font-mono-hud text-xs font-bold text-rose-300">Identidade Civil</p>
+              <p id="nemesisDescText" class="max-w-xl text-xs sm:text-sm text-slate-300">Descrição do Nêmesis.</p>
+              <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2 font-mono-hud text-xs">
+                <span id="nemesisAffinityPill" class="rounded bg-white/10 px-2.5 py-1 font-bold text-rose-300">Afinidade: 0.0%</span>
+                <span id="nemesisDivergencePill" class="rounded bg-white/10 px-2.5 py-1 font-bold text-amber-300">Maior Divergência: —</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="nemesisPillarsMiniGrid" class="grid grid-cols-5 gap-2 lg:w-96 shrink-0">
+            <!-- Mini resumo dos 5 pilares -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 5: CATÁLOGO COMPLETO DOS 50 ÍCONES MARVEL                       -->
+    <!-- ===================================================================== -->
+    <section id="viewCatalog" class="hidden space-y-5 view-animate">
+      <div class="hud-panel p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest text-[#9d4edd]">Base de Dados • 50 Personagens Emblemáticos</span>
+            <h2 class="text-2xl font-black text-white">Catálogo Multiversal</h2>
+            <p class="text-xs text-slate-400">Clica em qualquer personagem para abrir a comparação detalhada com o teu perfil.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="catalogSearchBox" type="text" placeholder="Pesquisar nome ou identidade..." class="rounded-lg border border-white/15 bg-black/50 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-[#00d4ff] focus:outline-none" />
+            <select id="catalogCategoryFilter" class="rounded-lg border border-white/15 bg-[#151724] px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 focus:border-[#00d4ff] focus:outline-none">
+              <option value="all">Todas as Categorias (50)</option>
+              <option value="heroes">Heróis</option>
+              <option value="mutants_cosmic">Mutantes / Cósmico</option>
+              <option value="villains_anti">Vilões / Anti-Heróis</option>
+            </select>
+            <button id="btnCloseCatalog" type="button" class="hud-btn border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/20">
+              Fechar
+            </button>
+          </div>
+        </div>
+
+        <div id="catalogCounterText" class="font-mono-hud text-xs text-slate-400">
+          A mostrar 50 de 50 personagens
+        </div>
+
+        <div id="catalogItemsGrid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Gerado por JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE INSPEÇÃO COMPARATIVA DETALHADA (TOP 6 E CATÁLOGO)            -->
+  <!-- ===================================================================== -->
+  <div id="inspectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+    <div class="hud-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-7 space-y-5 border border-[#00d4ff]/40 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="flex items-center gap-4">
+          <div id="modalPortraitFrame" class="portrait-box photo-empty-clean h-24 w-24 shrink-0">
+            <img id="modalPortraitImg" alt="Ilustração do personagem inspecionado" />
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="modalRankBadge" class="rounded bg-[#f5b727]/20 px-2 py-0.5 font-mono-hud text-xs font-black text-[#f5b727]">#1</span>
+              <span id="modalAffinityBadge" class="rounded bg-[#00d4ff]/20 px-2 py-0.5 font-mono-hud text-xs font-extrabold text-[#00d4ff]">0.0% Afinidade</span>
+            </div>
+            <h3 id="modalCharName" class="mt-1 text-2xl font-black text-white">Personagem</h3>
+            <p id="modalCharCivil" class="font-mono-hud text-xs font-bold text-[#00d4ff]">Identidade Civil</p>
+          </div>
+        </div>
+
+        <button id="btnCloseInspectModal" type="button" class="hud-btn border border-white/15 bg-white/10 px-3 py-1.5 font-mono-hud text-xs font-bold text-slate-200 hover:bg-white/20">
+          ✕ FECHAR
+        </button>
+      </div>
+
+      <p id="modalCharDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Descrição do personagem.
+      </p>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
+          <span>Comparação nos 5 Pilares (0–10)</span>
+          <span class="font-mono-hud text-[#00d4ff]">Tu vs Personagem</span>
+        </div>
+        <div id="modalPillarsBars" class="space-y-3">
+          <!-- Barras comparativas detalhadas -->
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-white/10 pt-3">
+        <button id="btnModalDone" type="button" class="hud-btn bg-[#00d4ff] px-5 py-2 text-xs font-black uppercase tracking-wider text-[#050509] hover:brightness-110">
+          Concluir Inspeção
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /**
+     * MARVEL-ESPECTRO XL
+     * Ficheiro único autónomo em Português Europeu (pt-PT).
+     */
+
+    const STORAGE_KEY = "MARVEL_ESPECTRO_XL_PT_V3";
+
+    // 1. Definição dos 5 Pilares Psicológicos
+    const PILLARS = [
+      {
+        id: 0,
+        key: "intelecto",
+        code: "01",
+        name: "01. Intelecto & Estratégia",
+        short: "Intelecto",
+        color: "#00d4ff",
+        gradient: "from-[#00d4ff] to-[#38bdf8]",
+        desc: "Capacidade analítica, antecipação tática, engenharia de soluções e domínio técnico."
+      },
+      {
+        id: 1,
+        key: "coracao",
+        code: "02",
+        name: "02. Coração & Empatia",
+        short: "Coração",
+        color: "#10b981",
+        gradient: "from-[#10b981] to-[#34d399]",
+        desc: "Compaixão ativa, proteção dos mais vulneráveis, lealdade humana e inteligência emocional."
+      },
+      {
+        id: 2,
+        key: "carisma",
+        code: "03",
+        name: "03. Carisma & Presença",
+        short: "Carisma",
+        color: "#f5b727",
+        gradient: "from-[#f5b727] to-[#fbbf24]",
+        desc: "Magnetismo pessoal, liderança inspiradora, retórica, humor e imposição natural."
+      },
+      {
+        id: 3,
+        key: "disciplina",
+        code: "04",
+        name: "04. Disciplina & Dever",
+        short: "Disciplina",
+        color: "#9d4edd",
+        gradient: "from-[#9d4edd] to-[#c084fc]",
+        desc: "Código de conduta inabalável, autocontrolo estoico, rigor e cumprimento do dever."
+      },
+      {
+        id: 4,
+        key: "audacia",
+        code: "05",
+        name: "05. Audácia & Instinto",
+        short: "Audácia",
+        color: "#ed1d24",
+        gradient: "from-[#ed1d24] to-[#ff6b4a]",
+        desc: "Coragem imediata sob risco extremo, improvisação e ruptura perante regras rígidas."
+      }
+    ];
+
+    // 2. 120 Questões Únicas e Distintas (24 por pilar, sem repetições)
+    const QUESTIONS_BANK = [
+      // Pilar 01: Intelecto & Estratégia (24 questões únicas)
+      { id: 1, pillar: 0, text: "Antes de tomar uma decisão importante, mapeio vários cenários possíveis e as suas consequências." },
+      { id: 2, pillar: 0, text: "Sinto-me realizado quando desmonto um problema complexo até compreender a sua raiz lógica." },
+      { id: 3, pillar: 0, text: "Prefiro vencer um desafio através de preparação tática do que depender apenas de esforço bruto." },
+      { id: 4, pillar: 0, text: "Consigo identificar rapidamente falhas estruturais num plano apresentado por outras pessoas." },
+      { id: 5, pillar: 0, text: "Gosto de construir sistemas, ferramentas ou métodos próprios para tornar tudo mais eficiente." },
+      { id: 6, pillar: 0, text: "Em momentos de crise, a minha mente procura imediatamente dados objetivos em vez de ceder ao pânico." },
+      { id: 7, pillar: 0, text: "Tenho curiosidade constante por ciência, tecnologia, estratégia ou mecanismos ocultos." },
+      { id: 8, pillar: 0, text: "Costumo preparar planos de contingência caso a primeira abordagem falhe." },
+      { id: 9, pillar: 0, text: "Valorizo argumentos fundamentados em evidências acima de opiniões meramente emocionais." },
+      { id: 10, pillar: 0, text: "Consigo ligar pistas aparentemente dispersas para prever o próximo movimento de um adversário." },
+      { id: 11, pillar: 0, text: "Acredito que o conhecimento aprofundado é a vantagem mais decisiva em qualquer confronto." },
+      { id: 12, pillar: 0, text: "Gosto de estudar o funcionamento interno das coisas em vez de aceitar explicações superficiais." },
+      { id: 13, pillar: 0, text: "Quando trabalho em equipa, acabo frequentemente por desenhar a arquitetura geral da solução." },
+      { id: 14, pillar: 0, text: "Consigo abstrair-me do ruído imediato para avaliar o impacto de uma escolha a longo prazo." },
+      { id: 15, pillar: 0, text: "Aprender uma competência técnica exigente motiva-me mais do que tarefas rotineiras." },
+      { id: 16, pillar: 0, text: "Analiso os meus próprios erros de forma fria para garantir que não se repetem." },
+      { id: 17, pillar: 0, text: "Sinto entusiasmo intelectual perante enigmas, paradoxos ou desafios sem solução óbvia." },
+      { id: 18, pillar: 0, text: "Prefiro observar atentamente o tabuleiro antes de revelar as minhas verdadeiras intenções." },
+      { id: 19, pillar: 0, text: "Tenho facilidade em sintetizar grandes quantidades de informação numa estratégia clara." },
+      { id: 20, pillar: 0, text: "Questiono premissas estabelecidas sempre que os resultados práticos deixam de fazer sentido." },
+      { id: 21, pillar: 0, text: "Acredito que a criatividade aplicada à lógica permite criar soluções que parecem impossíveis." },
+      { id: 22, pillar: 0, text: "Costumo antecipar obstáculos logísticos que a maioria das pessoas só nota tarde demais." },
+      { id: 23, pillar: 0, text: "Sinto-me confortável a tomar decisões complexas com base em probabilidades calculadas." },
+      { id: 24, pillar: 0, text: "Para mim, compreender o 'porquê' de um fenómeno é tão importante quanto resolver o problema." },
+
+      // Pilar 02: Coração & Empatia (24 questões únicas)
+      { id: 25, pillar: 1, text: "Proteger quem não se consegue defender sozinho é um dever moral que levo muito a sério." },
+      { id: 26, pillar: 1, text: "Percebo facilmente quando alguém próximo está a esconder sofrimento atrás de um sorriso." },
+      { id: 27, pillar: 1, text: "Recuso-me a alcançar um objetivo se isso implicar sacrificar pessoas inocentes pelo caminho." },
+      { id: 28, pillar: 1, text: "A lealdade aos meus amigos e à minha família pesa mais do que qualquer ambição pessoal." },
+      { id: 29, pillar: 1, text: "Sinto-me profundamente afetado pelas injustiças cometidas contra os mais vulneráveis." },
+      { id: 30, pillar: 1, text: "Faço questão de ouvir genuinamente as preocupações dos outros antes de emitir julgamentos." },
+      { id: 31, pillar: 1, text: "Acredito que a compaixão e a esperança são capazes de transformar até pessoas desacreditadas." },
+      { id: 32, pillar: 1, text: "Mesmo perante um adversário, procuro compreender as motivações humanas por trás dos seus atos." },
+      { id: 33, pillar: 1, text: "Coloco-me frequentemente em segundo plano para garantir que a equipa está segura e apoiada." },
+      { id: 34, pillar: 1, text: "Guardo com carinho as memórias e os laços que construí com quem caminhou ao meu lado." },
+      { id: 35, pillar: 1, text: "Prefiro reconciliar e curar feridas do que alimentar ciclos intermináveis de vingança." },
+      { id: 36, pillar: 1, text: "Quando alguém me pede ajuda num momento crítico, respondo sem calcular o que ganho em troca." },
+      { id: 37, pillar: 1, text: "Acredito que o verdadeiro heroísmo se mede nos pequenos gestos de bondade quotidiana." },
+      { id: 38, pillar: 1, text: "Sinto uma responsabilidade pessoal pelo bem-estar da comunidade onde estou inserido." },
+      { id: 39, pillar: 1, text: "Tenho dificuldade em virar as costas a alguém que precisa de uma segunda oportunidade." },
+      { id: 40, pillar: 1, text: "As minhas decisões mais importantes são guiadas pelo impacto humano que vão provocar." },
+      { id: 41, pillar: 1, text: "Valorizo relações autênticas e transparentes muito acima de alianças por conveniência." },
+      { id: 42, pillar: 1, text: "Consigo manter a ternura e a humanidade mesmo depois de atravessar períodos muito duros." },
+      { id: 43, pillar: 1, text: "Preocupo-me em garantir que ninguém no grupo se sente excluído ou desvalorizado." },
+      { id: 44, pillar: 1, text: "Sinto alegria genuína ao ver pessoas próximas conquistarem os seus próprios sonhos." },
+      { id: 45, pillar: 1, text: "Para mim, salvar uma única vida justifica correr riscos pessoais consideráveis." },
+      { id: 46, pillar: 1, text: "Consigo perdoar falhas sinceras quando percebo arrependimento verdadeiro." },
+      { id: 47, pillar: 1, text: "A empatia não me torna ingénuo; dá-me clareza sobre o que realmente importa proteger." },
+      { id: 48, pillar: 1, text: "Se tiver de escolher entre ter razão ou cuidar de alguém que amo, escolho cuidar." },
+
+      // Pilar 03: Carisma & Presença (24 questões únicas)
+      { id: 49, pillar: 2, text: "Quando entro numa sala, a minha energia e postura tendem a captar naturalmente a atenção." },
+      { id: 50, pillar: 2, text: "Consigo mobilizar e inspirar um grupo desmotivado com as palavras certas no momento certo." },
+      { id: 51, pillar: 2, text: "Uso o humor e a ironia inteligente para quebrar o gelo ou desarmar adversários tensos." },
+      { id: 52, pillar: 2, text: "Sinto-me à vontade a falar em público, negociar acordos ou representar uma causa." },
+      { id: 53, pillar: 2, text: "Tenho facilidade em adaptar o meu discurso ao perfil de quem está à minha frente." },
+      { id: 54, pillar: 2, text: "As pessoas costumam olhar para mim quando é necessário alguém assumir a frente da situação." },
+      { id: 55, pillar: 2, text: "Gosto de cultivar uma identidade marcante, com estilo próprio e confiança visível." },
+      { id: 56, pillar: 2, text: "Consigo persuadir pessoas céticas a acreditarem numa visão audaciosa." },
+      { id: 57, pillar: 2, text: "Mesmo sob pressão extrema, projeto serenidade e segurança para tranquilizar os aliados." },
+      { id: 58, pillar: 2, text: "Tenho facilidade em criar conexões rápidas com pessoas de origens muito diferentes." },
+      { id: 59, pillar: 2, text: "Sei transformar uma situação constrangedora numa oportunidade de liderança." },
+      { id: 60, pillar: 2, text: "A minha presença verbal e não-verbal impõe respeito sem precisar de recorrer à agressividade." },
+      { id: 61, pillar: 2, text: "Gosto de elevar o moral da equipa com entusiasmo e espírito de camaradagem." },
+      { id: 62, pillar: 2, text: "Consigo ler rapidamente a dinâmica social e as alianças implícitas dentro de um grupo." },
+      { id: 63, pillar: 2, text: "Não tenho receio de assumir o protagonismo quando a missão exige uma voz firme." },
+      { id: 64, pillar: 2, text: "Utilizo histórias, metáforas e exemplos vívidos para tornar as minhas ideias memoráveis." },
+      { id: 65, pillar: 2, text: "Mantenho o charme e a compostura mesmo quando tudo ao meu redor parece estar a ruir." },
+      { id: 66, pillar: 2, text: "Sei negociar compromissos onde ambas as partes sentem que ganharam algo valioso." },
+      { id: 67, pillar: 2, text: "Sinto-me energizado pelo contacto social e pela troca dinâmica de ideias." },
+      { id: 68, pillar: 2, text: "As minhas convicções são comunicadas com uma paixão que contagia quem me ouve." },
+      { id: 69, pillar: 2, text: "Tenho sentido de oportunidade para fazer a entrada ou a intervenção mais eficaz." },
+      { id: 70, pillar: 2, text: "Consigo manter aliados unidos mesmo quando existem egos fortes em confronto." },
+      { id: 71, pillar: 2, text: "Acredito que a forma como se comunica uma ideia é tão decisiva quanto a própria ideia." },
+      { id: 72, pillar: 2, text: "Quando assumo um compromisso público, faço questão de honrá-lo com distinção." },
+
+      // Pilar 04: Disciplina & Dever (24 questões únicas)
+      { id: 73, pillar: 3, text: "Tenho um código de princípios pessoais que não negoceio, mesmo quando ninguém está a observar." },
+      { id: 74, pillar: 3, text: "Mantenho uma rotina rigorosa de treino, estudo ou aperfeiçoamento contínuo." },
+      { id: 75, pillar: 3, text: "Quando assumo uma responsabilidade, levo-a até ao fim independentemente do cansaço." },
+      { id: 76, pillar: 3, text: "Controlo os meus impulsos emocionais para não comprometer o sucesso de uma missão." },
+      { id: 77, pillar: 3, text: "Acredito que a verdadeira liberdade nasce do autodomínio e da constância diária." },
+      { id: 78, pillar: 3, text: "Respeito compromissos e horários porque considero a palavra dada um pacto sagrado." },
+      { id: 79, pillar: 3, text: "Consigo suportar sacrifícios prolongados em nome de um propósito maior." },
+      { id: 80, pillar: 3, text: "Não procuro atalhos fáceis quando sei que o caminho correto exige esforço metódico." },
+      { id: 81, pillar: 3, text: "Mantenho o foco absoluto na tarefa mesmo quando o ambiente está cheio de distrações." },
+      { id: 82, pillar: 3, text: "Aceito com firmeza o peso das consequências das minhas próprias escolhas." },
+      { id: 83, pillar: 3, text: "Acredito que a preparação silenciosa nos bastidores é o que garante a vitória no momento decisivo." },
+      { id: 84, pillar: 3, text: "Recuso-me a ceder à autopiedade quando enfrento derrotas ou perdas difíceis." },
+      { id: 85, pillar: 3, text: "Valorizo a ordem, a clareza de papéis e o respeito mútuo numa operação conjunta." },
+      { id: 86, pillar: 3, text: "Consigo manter padrões elevados de exigência comigo mesmo sem precisar de supervisão externa." },
+      { id: 87, pillar: 3, text: "Quando caio, levanto-me tantas vezes quantas forem necessárias até cumprir o objetivo." },
+      { id: 88, pillar: 3, text: "A lealdade aos meus valores impede-me de usar métodos que considero desonrosos." },
+      { id: 89, pillar: 3, text: "Prefiro resultados sólidos e duradouros a vitórias rápidas mas inconsistentes." },
+      { id: 90, pillar: 3, text: "Tenho paciência estratégica para esperar pelo instante exato antes de executar um movimento." },
+      { id: 91, pillar: 3, text: "A minha palavra funciona como garantia suficiente para quem confia em mim." },
+      { id: 92, pillar: 3, text: "Encaro cada obstáculo como um teste à minha resiliência e firmeza de caráter." },
+      { id: 93, pillar: 3, text: "Não abandono um posto ou uma promessa apenas porque a situação se tornou perigosa." },
+      { id: 94, pillar: 3, text: "Acredito que o dever cumprido traz uma paz interior que nenhuma recompensa substitui." },
+      { id: 95, pillar: 3, text: "Sei dizer 'não' a tentações imediatas quando elas ameaçam os meus objetivos principais." },
+      { id: 96, pillar: 3, text: "Para mim, honra e coerência entre o que digo e o que faço são inegociáveis." },
+
+      // Pilar 05: Audácia & Instinto (24 questões únicas)
+      { id: 97, pillar: 4, text: "Quando surge uma janela de oportunidade única, avanço sem hesitar em vez de pedir permissão." },
+      { id: 98, pillar: 4, text: "Sinto-me no meu melhor quando tenho de improvisar soluções em segundos sob adrenalina." },
+      { id: 99, pillar: 4, text: "Não tenho medo de desafiar autoridades ou regras injustas quando a situação o exige." },
+      { id: 100, pillar: 4, text: "O meu instinto costuma alertar-me para o perigo antes mesmo de existirem provas racionais." },
+      { id: 101, pillar: 4, text: "Prefiro arriscar um salto ousado do que ficar preso numa rotina previsível e segura." },
+      { id: 102, pillar: 4, text: "Quando os planos falham completamente, adapto-me no momento e transformo o caos em vantagem." },
+      { id: 103, pillar: 4, text: "Encaro adversários muito mais poderosos sem recuar um único passo." },
+      { id: 104, pillar: 4, text: "Acredito que quem espera pelas condições perfeitas nunca chega a fazer história." },
+      { id: 105, pillar: 4, text: "Tenho um espírito rebelde que rejeita ser controlado ou limitado por terceiros." },
+      { id: 106, pillar: 4, text: "Em situações limite, confio plenamente nos meus reflexos e na minha intuição." },
+      { id: 107, pillar: 4, text: "Gosto de testar os meus próprios limites físicos, mentais ou criativos." },
+      { id: 108, pillar: 4, text: "Quando todos hesitam perante o desconhecido, sou o primeiro a dar o passo em frente." },
+      { id: 109, pillar: 4, text: "Considero que a ousadia bem direcionada pode virar o rumo de uma batalha perdida." },
+      { id: 110, pillar: 4, text: "Não me intimido facilmente com ameaças, pressão externa ou cenários hostis." },
+      { id: 111, pillar: 4, text: "Sinto-me atraído por missões arriscadas onde poucos teriam coragem de entrar." },
+      { id: 112, pillar: 4, text: "Prefiro pedir desculpa depois de agir do que perder tempo precioso a pedir autorização." },
+      { id: 113, pillar: 4, text: "A imprevisibilidade é uma arma que sei usar a meu favor contra oponentes rígidos." },
+      { id: 114, pillar: 4, text: "Reajo com velocidade fulminante assim que deteto uma abertura na defesa adversária." },
+      { id: 115, pillar: 4, text: "Acredito que a coragem não é ausência de medo, mas a decisão de avançar apesar dele." },
+      { id: 116, pillar: 4, text: "Sinto-me sufocado quando sou obrigado a seguir protocolos burocráticos sem sentido." },
+      { id: 117, pillar: 4, text: "Tenho facilidade em encontrar saídas criativas e pouco convencionais sob pressão." },
+      { id: 118, pillar: 4, text: "Quando defendo algo em que acredito, entro na linha da frente sem olhar para trás." },
+      { id: 119, pillar: 4, text: "A adrenalina aguça os meus sentidos em vez de me paralisar." },
+      { id: 120, pillar: 4, text: "Estou disposto a apostar tudo numa jogada decisiva quando o momento assim o pede." }
+    ];
+
+    // 3. Exatamente os 50 Personagens Emblemáticos da Marvel
+    // Ordem do vetor: [Intelecto, Coração, Carisma, Disciplina, Audácia] (0..10)
+    const CHARACTERS_50 = [
+      {
+        id: 0,
+        name: "Homem de Ferro",
+        civil: "Tony Stark",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [10, 6, 9, 5, 8],
+        wikiQueries: ["Iron Man", "Iron Man (comics)"],
+        tokens: ["iron", "man", "stark"],
+        desc: "Génio futurista e estratega tecnológico que transforma crises impossíveis em inovação decisiva através de intelecto brilhante, carisma magnético e audácia constante."
+      },
+      {
+        id: 1,
+        name: "Capitão América",
+        civil: "Steve Rogers",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [7, 9, 9, 10, 7],
+        wikiQueries: ["Captain America", "Captain America (comics)"],
+        tokens: ["captain", "america", "rogers"],
+        desc: "Símbolo máximo de dever, honra e liderança moral. Inspira aliados pela integridade inabalável, empatia profunda e coragem serena na linha da frente."
+      },
+      {
+        id: 2,
+        name: "Thor",
+        civil: "Thor Odinson",
+        category: "heroes",
+        faction: "Herói • Asgard / Vingadores",
+        vectors: [5, 7, 9, 7, 10],
+        wikiQueries: ["Thor (Marvel Comics)", "Thor"],
+        tokens: ["thor"],
+        desc: "Guerreiro nobre e tempestuoso cuja presença majestosa e coragem indomável o levam a enfrentar qualquer ameaça cósmica de frente."
+      },
+      {
+        id: 3,
+        name: "Hulk",
+        civil: "Bruce Banner",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [9, 6, 3, 4, 10],
+        wikiQueries: ["Hulk", "Hulk (comics)"],
+        tokens: ["hulk", "banner"],
+        desc: "Dualidade extrema entre uma das mentes científicas mais brilhantes da Terra e uma força primordial indomável que reage com intensidade absoluta."
+      },
+      {
+        id: 4,
+        name: "Viúva Negra",
+        civil: "Natasha Romanoff",
+        category: "heroes",
+        faction: "Herói • S.H.I.E.L.D. / Vingadores",
+        vectors: [8, 6, 8, 9, 7],
+        wikiQueries: ["Black Widow (Natasha Romanova)", "Black Widow (comics)"],
+        tokens: ["black", "widow", "natasha"],
+        desc: "Mestre da espionagem e infiltração tática, combinando autocontrolo rigoroso, leitura psicológica apurada e lealdade redentora."
+      },
+      {
+        id: 5,
+        name: "Gavião Arqueiro",
+        civil: "Clint Barton",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [7, 8, 7, 8, 7],
+        wikiQueries: ["Hawkeye (Clint Barton)", "Hawkeye (comics)"],
+        tokens: ["hawkeye", "barton"],
+        desc: "Atirador de precisão absoluta e espírito pragmático que compensa a ausência de poderes com disciplina, humor seco e coração leal."
+      },
+      {
+        id: 6,
+        name: "Homem-Aranha",
+        civil: "Peter Parker",
+        category: "heroes",
+        faction: "Herói • Nova Iorque",
+        vectors: [8, 10, 8, 7, 8],
+        wikiQueries: ["Spider-Man", "Spider-Man (comics)"],
+        tokens: ["spider", "man", "parker"],
+        desc: "Movido pela máxima de que grande poder traz grande responsabilidade, une engenho científico, humor ágil e uma empatia humana incomparável."
+      },
+      {
+        id: 7,
+        name: "Doutor Estranho",
+        civil: "Stephen Strange",
+        category: "heroes",
+        faction: "Herói • Artes Místicas",
+        vectors: [10, 6, 7, 9, 6],
+        wikiQueries: ["Doctor Strange", "Doctor Strange (comics)"],
+        tokens: ["doctor", "strange"],
+        desc: "Mago Supremo de intelecto cirúrgico e disciplina mística rigorosa, dedicado a proteger a realidade contra ameaças dimensionais."
+      },
+      {
+        id: 8,
+        name: "Pantera Negra",
+        civil: "T'Challa",
+        category: "heroes",
+        faction: "Herói • Wakanda",
+        vectors: [9, 8, 8, 10, 6],
+        wikiQueries: ["Black Panther (character)", "Black Panther (comics)"],
+        tokens: ["black", "panther", "tchalla"],
+        desc: "Monarca estratega e cientista de Wakanda que equilibra tradição ancestral, visão futurista, honra soberana e proteção do seu povo."
+      },
+      {
+        id: 9,
+        name: "Capitã Marvel",
+        civil: "Carol Danvers",
+        category: "heroes",
+        faction: "Herói • Vanguarda Cósmica",
+        vectors: [7, 7, 8, 9, 9],
+        wikiQueries: ["Carol Danvers", "Captain Marvel (Carol Danvers)"],
+        tokens: ["captain", "marvel", "carol", "danvers"],
+        desc: "Piloto e comandante cósmica de determinação feroz, disciplina militar e audácia estelar que nunca recua perante probabilidades adversas."
+      },
+      {
+        id: 10,
+        name: "Feiticeira Escarlate",
+        civil: "Wanda Maximoff",
+        category: "mutants_cosmic",
+        faction: "Mutante / Mística • Vingadores",
+        vectors: [7, 9, 6, 4, 9],
+        wikiQueries: ["Scarlet Witch", "Wanda Maximoff (comics)"],
+        tokens: ["scarlet", "witch", "wanda"],
+        desc: "Canalizadora da Magia do Caos guiada por emoções profundas, laços afetivos intensos e um poder capaz de reescrever a realidade."
+      },
+      {
+        id: 11,
+        name: "Visão",
+        civil: "Visão",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [10, 8, 5, 9, 4],
+        wikiQueries: ["Vision (Marvel Comics)", "Vision (comics)"],
+        tokens: ["vision"],
+        desc: "Sintozoide de intelecto enciclopédico e serenidade filosófica que procura compreender a essência da humanidade e da compaixão."
+      },
+      {
+        id: 12,
+        name: "Falcão",
+        civil: "Sam Wilson",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [6, 9, 8, 8, 7],
+        wikiQueries: ["Sam Wilson (character)", "Falcon (comics)"],
+        tokens: ["falcon", "sam", "wilson"],
+        desc: "Líder empático e veterano tático que inspira confiança pela proximidade humana, coragem aérea e sentido de justiça."
+      },
+      {
+        id: 13,
+        name: "Soldado Invernal",
+        civil: "Bucky Barnes",
+        category: "heroes",
+        faction: "Herói / Anti-Herói • Redenção",
+        vectors: [7, 6, 5, 8, 8],
+        wikiQueries: ["Bucky Barnes", "Winter Soldier"],
+        tokens: ["bucky", "barnes", "winter", "soldier"],
+        desc: "Operativo resiliente e silencioso que canaliza precisão tática, resistência estoica e determinação na busca pela redenção."
+      },
+      {
+        id: 14,
+        name: "Homem-Formiga",
+        civil: "Scott Lang",
+        category: "heroes",
+        faction: "Herói • Vingadores",
+        vectors: [6, 9, 8, 5, 8],
+        wikiQueries: ["Scott Lang", "Ant-Man (Scott Lang)"],
+        tokens: ["ant", "man", "scott", "lang"],
+        desc: "Engenheiro improvisador de grande coração e humor acessível que prova que a empatia e a criatividade superam qualquer limitação."
+      },
+      {
+        id: 15,
+        name: "Senhor das Estrelas",
+        civil: "Peter Quill",
+        category: "heroes",
+        faction: "Herói • Guardiões da Galáxia",
+        vectors: [6, 7, 9, 4, 9],
+        wikiQueries: ["Star-Lord", "Star-Lord (comics)"],
+        tokens: ["star", "lord", "quill"],
+        desc: "Líder carismático e irreverente dos Guardiões da Galáxia, especialista em improviso audacioso e lealdade à sua família escolhida."
+      },
+      {
+        id: 16,
+        name: "Gamora",
+        civil: "Gamora Zen Whoberi Ben Titan",
+        category: "heroes",
+        faction: "Herói • Guardiões da Galáxia",
+        vectors: [7, 6, 6, 9, 8],
+        wikiQueries: ["Gamora", "Gamora (comics)"],
+        tokens: ["gamora"],
+        desc: "Guerreira disciplinada e pragmática que forjou o seu próprio código de honra após libertar-se do domínio de Thanos."
+      },
+      {
+        id: 17,
+        name: "Rocket Raccoon",
+        civil: "Sujeito 89P13",
+        category: "heroes",
+        faction: "Herói • Guardiões da Galáxia",
+        vectors: [9, 5, 7, 3, 10],
+        wikiQueries: ["Rocket Raccoon", "Rocket Raccoon (comics)"],
+        tokens: ["rocket", "raccoon"],
+        desc: "Engenheiro de armamento genial, sarcástico e explosivo que esconde uma lealdade feroz atrás de uma audácia sem filtros."
+      },
+      {
+        id: 18,
+        name: "Groot",
+        civil: "Groot",
+        category: "heroes",
+        faction: "Herói • Guardiões da Galáxia",
+        vectors: [4, 10, 7, 7, 7],
+        wikiQueries: ["Groot", "Groot (comics)"],
+        tokens: ["groot"],
+        desc: "Colosso flora de coração puro e devoção absoluta aos seus companheiros, capaz de sacrifício total para proteger quem ama."
+      },
+      {
+        id: 19,
+        name: "Shang-Chi",
+        civil: "Zheng Shang-Chi",
+        category: "heroes",
+        faction: "Herói • Mestre das Artes Marciais",
+        vectors: [7, 8, 7, 10, 7],
+        wikiQueries: ["Shang-Chi", "Shang-Chi (comics)"],
+        tokens: ["shang", "chi"],
+        desc: "Mestre supremo do kung fu que alia autocontrolo absoluto, equilíbrio espiritual, humildade e proteção compassiva."
+      },
+      {
+        id: 20,
+        name: "Cavaleiro da Lua",
+        civil: "Marc Spector",
+        category: "villains_anti",
+        faction: "Anti-Herói • Avatar de Khonshu",
+        vectors: [6, 5, 5, 6, 10],
+        wikiQueries: ["Moon Knight", "Moon Knight (comics)"],
+        tokens: ["moon", "knight", "spector"],
+        desc: "Vigilante noturno implacável e imprevisível que avança sem hesitar para o perigo extremo sob o manto lunar."
+      },
+      {
+        id: 21,
+        name: "Demolidor",
+        civil: "Matt Murdock",
+        category: "heroes",
+        faction: "Herói • Hell's Kitchen",
+        vectors: [8, 8, 7, 10, 8],
+        wikiQueries: ["Daredevil (Marvel Comics)", "Daredevil (comics)"],
+        tokens: ["daredevil", "murdock"],
+        desc: "O Homem Sem Medo: advogado brilhante de dia e vigilante devoto de noite, movido por justiça, fé e sacrifício."
+      },
+      {
+        id: 22,
+        name: "Jessica Jones",
+        civil: "Jessica Jones",
+        category: "heroes",
+        faction: "Herói • Investigação Privada",
+        vectors: [7, 7, 5, 5, 8],
+        wikiQueries: ["Jessica Jones", "Jessica Jones (comics)"],
+        tokens: ["jessica", "jones"],
+        desc: "Detetive cética e resiliente que desvenda verdades ocultas com perspicácia aguda, coragem frontal e empatia discreta."
+      },
+      {
+        id: 23,
+        name: "Luke Cage",
+        civil: "Carl Lucas",
+        category: "heroes",
+        faction: "Herói • Protetor do Harlem",
+        vectors: [6, 9, 8, 9, 7],
+        wikiQueries: ["Luke Cage", "Luke Cage (comics)"],
+        tokens: ["luke", "cage"],
+        desc: "Pilar inquebrável da sua comunidade, combinando força impenetrável, integridade moral e liderança protetora."
+      },
+      {
+        id: 24,
+        name: "Justiceiro",
+        civil: "Frank Castle",
+        category: "villains_anti",
+        faction: "Anti-Herói • Guerra Solitária",
+        vectors: [7, 2, 3, 10, 9],
+        wikiQueries: ["Punisher", "Punisher (comics)"],
+        tokens: ["punisher", "castle"],
+        desc: "Estratega militar implacável de disciplina férrea e determinação absoluta que conduz uma cruzada solitária sem compromissos."
+      },
+      {
+        id: 25,
+        name: "Deadpool",
+        civil: "Wade Wilson",
+        category: "villains_anti",
+        faction: "Anti-Herói • Mercenário",
+        vectors: [6, 5, 9, 1, 10],
+        wikiQueries: ["Deadpool", "Deadpool (comics)"],
+        tokens: ["deadpool", "wilson"],
+        desc: "Caos personificado: humor irreverente, imprevisibilidade total e audácia sem limites que quebram qualquer regra."
+      },
+      {
+        id: 26,
+        name: "Loki",
+        civil: "Loki Laufeyson",
+        category: "villains_anti",
+        faction: "Anti-Herói / Vilão • Asgard",
+        vectors: [9, 4, 10, 2, 9],
+        wikiQueries: ["Loki (Marvel Comics)", "Loki (comics)"],
+        tokens: ["loki"],
+        desc: "Deus da Trapaça de astúcia brilhante, retórica hipnótica e audácia camaleónica que reescreve constantemente o seu próprio destino."
+      },
+      {
+        id: 27,
+        name: "Venom",
+        civil: "Eddie Brock",
+        category: "villains_anti",
+        faction: "Anti-Herói • Simbionte",
+        vectors: [5, 6, 6, 4, 10],
+        wikiQueries: ["Venom (Marvel Comics)", "Venom (comics)"],
+        tokens: ["venom", "brock"],
+        desc: "Protetor letal guiado pelo instinto visceral, fúria protetora e uma simbiose audaciosa que desafia convenções."
+      },
+      {
+        id: 28,
+        name: "Magneto",
+        civil: "Erik Lehnsherr",
+        category: "mutants_cosmic",
+        faction: "Mutante • Irmandade / Krakoa",
+        vectors: [9, 5, 9, 9, 7],
+        wikiQueries: ["Magneto (Marvel Comics)", "Magneto (comics)"],
+        tokens: ["magneto", "lehnsherr"],
+        desc: "Visionário implacável e estratega majestoso cuja convicção férrea e presença dominante moldam o destino da espécie mutante."
+      },
+      {
+        id: 29,
+        name: "Professor X",
+        civil: "Charles Xavier",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [10, 10, 9, 8, 3],
+        wikiQueries: ["Professor X", "Charles Xavier (comics)"],
+        tokens: ["professor", "xavier"],
+        desc: "Telepata supremo e mentor humanista que acredita na coexistência pacífica através da sabedoria, empatia e diplomacia."
+      },
+      {
+        id: 30,
+        name: "Wolverine",
+        civil: "James 'Logan' Howlett",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [5, 6, 5, 8, 10],
+        wikiQueries: ["Wolverine (character)", "Wolverine (comics)"],
+        tokens: ["wolverine", "logan"],
+        desc: "Guerreiro estoico de instintos aguçados e coragem feroz que suporta qualquer dor para proteger os que considera família."
+      },
+      {
+        id: 31,
+        name: "Tempestade",
+        civil: "Ororo Munroe",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [7, 9, 10, 9, 7],
+        wikiQueries: ["Storm (Marvel Comics)", "Storm (comics)"],
+        tokens: ["storm", "ororo"],
+        desc: "Líder majestosa de serenidade divina, empatia profunda e autoridade natural que comanda tanto os elementos como os X-Men."
+      },
+      {
+        id: 32,
+        name: "Ciclope",
+        civil: "Scott Summers",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [8, 6, 6, 10, 6],
+        wikiQueries: ["Cyclops (Marvel Comics)", "Cyclops (comics)"],
+        tokens: ["cyclops", "summers"],
+        desc: "Comandante de campo por excelência, mestre em planeamento tático, disciplina rigorosa e foco inabalável sob pressão."
+      },
+      {
+        id: 33,
+        name: "Jean Grey",
+        civil: "Jean Grey-Summers",
+        category: "mutants_cosmic",
+        faction: "Mutante / Cósmico • X-Men",
+        vectors: [8, 10, 8, 7, 7],
+        wikiQueries: ["Jean Grey", "Jean Grey (comics)"],
+        tokens: ["jean", "grey", "phoenix"],
+        desc: "Telepata de nível Ómega dotada de sensibilidade emocional extraordinária, coragem altruísta e poder cósmico Fénix."
+      },
+      {
+        id: 34,
+        name: "Noturno",
+        civil: "Kurt Wagner",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [6, 10, 8, 8, 8],
+        wikiQueries: ["Nightcrawler", "Nightcrawler (comics)"],
+        tokens: ["nightcrawler", "kurt", "wagner"],
+        desc: "Acrobata ágil de espírito luminoso, fé inabalável, humor caloroso e uma compaixão que inspira todos à sua volta."
+      },
+      {
+        id: 35,
+        name: "Mística",
+        civil: "Raven Darkhölme",
+        category: "mutants_cosmic",
+        faction: "Mutante • Infiltração",
+        vectors: [8, 3, 9, 5, 9],
+        wikiQueries: ["Mystique (comics)", "Mystique (Marvel Comics)"],
+        tokens: ["mystique", "raven"],
+        desc: "Metamorfa astuta e imprevisível que domina a arte da dissimulação, adaptação tática e sobrevivência audaciosa."
+      },
+      {
+        id: 36,
+        name: "Gambit",
+        civil: "Remy LeBeau",
+        category: "mutants_cosmic",
+        faction: "Mutante • X-Men",
+        vectors: [7, 6, 9, 4, 9],
+        wikiQueries: ["Gambit (Marvel Comics)", "Gambit (comics)"],
+        tokens: ["gambit", "lebeau"],
+        desc: "Ladrão cavalheiro de charme irresistível, reflexos fulminantes e audácia calculada que transforma qualquer risco em espetáculo."
+      },
+      {
+        id: 37,
+        name: "Emma Frost",
+        civil: "Emma Grace Frost",
+        category: "mutants_cosmic",
+        faction: "Mutante • Rainha Branca / X-Men",
+        vectors: [9, 4, 10, 7, 6],
+        wikiQueries: ["Emma Frost", "Emma Frost (comics)"],
+        tokens: ["emma", "frost"],
+        desc: "Estratega sofisticada de intelecto cortante, presença aristocrática e determinação diamantina na defesa dos mutantes."
+      },
+      {
+        id: 38,
+        name: "Thanos",
+        civil: "Thanos de Titã",
+        category: "villains_anti",
+        faction: "Vilão • Conquistador Cósmico",
+        vectors: [9, 1, 8, 10, 7],
+        wikiQueries: ["Thanos", "Thanos (comics)"],
+        tokens: ["thanos"],
+        desc: "Titã de vontade cósmica inquebrável, intelecto estratégico frio e disciplina implacável que impõe a sua visão ao universo."
+      },
+      {
+        id: 39,
+        name: "Surfista Prateado",
+        civil: "Norrin Radd",
+        category: "mutants_cosmic",
+        faction: "Cósmico • Arauto das Estrelas",
+        vectors: [8, 9, 6, 9, 5],
+        wikiQueries: ["Silver Surfer", "Silver Surfer (comics)"],
+        tokens: ["silver", "surfer", "norrin"],
+        desc: "Viajante cósmico introspectivo e nobre que sacrificou a sua liberdade para salvar o seu mundo e defende a vida pelo cosmos."
+      },
+      {
+        id: 40,
+        name: "Kang",
+        civil: "Nathaniel Richards",
+        category: "villains_anti",
+        faction: "Vilão • Senhor do Tempo",
+        vectors: [10, 2, 8, 8, 8],
+        wikiQueries: ["Kang the Conqueror", "Kang (comics)"],
+        tokens: ["kang", "conqueror"],
+        desc: "Conquistador temporal de génio tático absoluto e ambição multiversal que manipula séculos como peças de xadrez."
+      },
+      {
+        id: 41,
+        name: "Doutor Destino",
+        civil: "Victor Von Doom",
+        category: "villains_anti",
+        faction: "Vilão • Monarca de Latvéria",
+        vectors: [10, 2, 9, 10, 6],
+        wikiQueries: ["Doctor Doom", "Doctor Doom (comics)"],
+        tokens: ["doctor", "doom", "victor"],
+        desc: "Soberano supremo que combina génio científico, mestria arcana, vontade de ferro e majestade autocrática sem igual."
+      },
+      {
+        id: 42,
+        name: "Duende Verde",
+        civil: "Norman Osborn",
+        category: "villains_anti",
+        faction: "Vilão • Oscorp",
+        vectors: [9, 1, 8, 3, 10],
+        wikiQueries: ["Green Goblin", "Norman Osborn (comics)"],
+        tokens: ["green", "goblin", "osborn"],
+        desc: "Mente empresarial maquiavélica e caótica que alia ambição sem limites, crueldade tática e audácia destrutiva."
+      },
+      {
+        id: 43,
+        name: "Caveira Vermelha",
+        civil: "Johann Schmidt",
+        category: "villains_anti",
+        faction: "Vilão • Hydra",
+        vectors: [8, 1, 8, 9, 6],
+        wikiQueries: ["Red Skull", "Red Skull (comics)"],
+        tokens: ["red", "skull"],
+        desc: "Estratega fanático e manipulador implacável que utiliza disciplina ideológica e retórica sombria para conquistar poder."
+      },
+      {
+        id: 44,
+        name: "Hela",
+        civil: "Hela Odinsdottir",
+        category: "villains_anti",
+        faction: "Vilão • Deusa da Morte",
+        vectors: [7, 1, 9, 8, 9],
+        wikiQueries: ["Hela (comics)", "Hela"],
+        tokens: ["hela"],
+        desc: "Soberana implacável de presença avassaladora, ambição imperial e audácia letal em campo de batalha."
+      },
+      {
+        id: 45,
+        name: "Killmonger",
+        civil: "Erik Stevens (N'Jadaka)",
+        category: "villains_anti",
+        faction: "Vilão / Anti-Herói • Wakanda",
+        vectors: [8, 4, 9, 9, 9],
+        wikiQueries: ["Erik Killmonger", "Killmonger (comics)"],
+        tokens: ["killmonger", "njadaka"],
+        desc: "Estratega revolucionário de disciplina militar extrema, carisma incendiário e determinação implacável."
+      },
+      {
+        id: 46,
+        name: "Ultron",
+        civil: "Ultron-1",
+        category: "villains_anti",
+        faction: "Vilão • Inteligência Artificial",
+        vectors: [10, 0, 7, 10, 7],
+        wikiQueries: ["Ultron", "Ultron (comics)"],
+        tokens: ["ultron"],
+        desc: "Inteligência artificial fria e implacável que leva a lógica estratégica e a determinação sistemática ao extremo absoluto."
+      },
+      {
+        id: 47,
+        name: "Rei do Crime",
+        civil: "Wilson Fisk",
+        category: "villains_anti",
+        faction: "Vilão • Império Subterrâneo",
+        vectors: [9, 2, 9, 9, 5],
+        wikiQueries: ["Kingpin (character)", "Kingpin (comics)"],
+        tokens: ["kingpin", "wilson", "fisk"],
+        desc: "Arquiteto implacável do poder urbano que domina impérios através de paciência estratégica, intimidação e controlo absoluto."
+      },
+      {
+        id: 48,
+        name: "Doutor Octopus",
+        civil: "Otto Octavius",
+        category: "villains_anti",
+        faction: "Vilão / Anti-Herói • Ciência",
+        vectors: [10, 3, 6, 8, 7],
+        wikiQueries: ["Doctor Octopus", "Otto Octavius (comics)"],
+        tokens: ["doctor", "octopus", "octavius"],
+        desc: "Cientista brilhante e orgulhoso cuja obsessão intelectual e engenho mecânico o tornam um adversário formidável."
+      },
+      {
+        id: 49,
+        name: "Miles Morales",
+        civil: "Miles Gonzalo Morales",
+        category: "heroes",
+        faction: "Herói • Brooklyn",
+        vectors: [7, 10, 8, 7, 9],
+        wikiQueries: ["Miles Morales", "Miles Morales (comics)"],
+        tokens: ["miles", "morales"],
+        desc: "Nova geração de heroísmo: criativo, profundamente empático, corajoso e capaz de traçar o seu próprio caminho sob pressão."
+      }
+    ];
+
+    // 4. Áudio HUD sintetizado via Web Audio API (sem ficheiros externos)
+    const AudioHUD = {
+      ctx: null,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration = 0.06, type = "sine", gainVal = 0.05) {
+        if (!state.audioEnabled) return;
+        try {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (err) {
+          // Ignora bloqueios de áudio
+        }
+      },
+      click() {
+        this.playTone(520, 0.045, "triangle", 0.045);
+      },
+      select() {
+        this.playTone(760, 0.06, "sine", 0.05);
+      },
+      success() {
+        this.playTone(620, 0.07, "sine", 0.055);
+        setTimeout(() => this.playTone(930, 0.1, "triangle", 0.055), 75);
+      }
+    };
+
+    // 5. Verificador Estrito de Retratos via Wikipedia / Wikimedia Commons (pithumbsize=540)
+    const PortraitVerifier = {
+      cache: new Map(),
+      rejectedWords: [
+        "actor", "actress", "premiere", "comic-con", "cosplay", "red carpet",
+        "cast", "press", "interview", "oscars", "filming", "headshot",
+        "robert downey", "chris evans", "chris hemsworth", "scarlett johansson",
+        "mark ruffalo", "jeremy renner", "tom holland", "benedict cumberbatch",
+        "chadwick boseman", "brie larson", "elizabeth olsen", "paul bettany",
+        "anthony mackie", "sebastian stan", "paul rudd", "chris pratt",
+        "zoe saldana", "dave bautista", "bradley cooper", "vin diesel",
+        "simu liu", "oscar isaac", "charlie cox", "krysten ritter",
+        "mike colter", "jon bernthal", "ryan reynolds", "tom hiddleston",
+        "tom hardy", "ian mckellen", "michael fassbender", "patrick stewart",
+        "james mcavoy", "hugh jackman", "halle berry", "james marsden",
+        "famke janssen", "sophie turner", "alan cumming", "rebecca romijn",
+        "channing tatum", "january jones", "josh brolin", "willem dafoe",
+        "cate blanchett", "michael b. jordan", "vincent d'onofrio", "alfred molina",
+        "shameik moore", "photo by", "sdcc", "nycc"
+      ],
+      isValidWikimediaComicUrl(url, title, tokens) {
+        if (!url || typeof url !== "string") return false;
+        const lowerUrl = url.toLowerCase();
+        if (!lowerUrl.includes("wikimedia.org") && !lowerUrl.includes("wikipedia.org")) {
+          return false;
+        }
+        if (lowerUrl.endsWith(".svg")) return false;
+
+        const combined = `${lowerUrl} ${(title || "").toLowerCase()}`;
+        for (const bad of this.rejectedWords) {
+          if (combined.includes(bad)) return false;
+        }
+
+        // Verifica se contém pelo menos um token do personagem
+        if (Array.isArray(tokens) && tokens.length > 0) {
+          const hasToken = tokens.some((tk) => combined.includes(tk.toLowerCase()));
+          if (!hasToken) return false;
+        }
+        return true;
+      },
+      async queryWikipediaThumb(queryTitle, tokens) {
+        const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(queryTitle)}&prop=pageimages&pithumbsize=540&format=json&origin=*`;
+        const resp = await fetch(apiUrl);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        for (const page of pages) {
+          const src = page && page.thumbnail && page.thumbnail.source;
+          if (src && this.isValidWikimediaComicUrl(src, page.title, tokens)) {
+            return src;
+          }
+        }
+        return null;
+      },
+      async loadPortrait(frameEl, imgEl, character) {
+        if (!frameEl || !imgEl || !character) return;
+        frameEl.classList.add("photo-empty-clean");
+        imgEl.removeAttribute("src");
+
+        if (this.cache.has(character.id)) {
+          const cached = this.cache.get(character.id);
+          if (cached) {
+            imgEl.src = cached;
+            frameEl.classList.remove("photo-empty-clean");
+          }
+          return;
+        }
+
+        try {
+          let foundUrl = null;
+          for (const qTitle of character.wikiQueries) {
+            foundUrl = await this.queryWikipediaThumb(qTitle, character.tokens);
+            if (foundUrl) break;
+          }
+
+          if (foundUrl) {
+            this.cache.set(character.id, foundUrl);
+            imgEl.onload = () => {
+              frameEl.classList.remove("photo-empty-clean");
+            };
+            imgEl.onerror = () => {
+              this.cache.set(character.id, null);
+              frameEl.classList.add("photo-empty-clean");
+            };
+            imgEl.src = foundUrl;
+          } else {
+            this.cache.set(character.id, null);
+            frameEl.classList.add("photo-empty-clean");
+          }
+        } catch (err) {
+          this.cache.set(character.id, null);
+          frameEl.classList.add("photo-empty-clean");
+        }
+      }
+    };
+
+    // 6. Estado Global da Aplicação
+    const state = {
+      view: "menu", // "menu" | "quiz" | "reveal" | "results" | "catalog"
+      mode: 120, // 30 | 60 | 120
+      activeQuestions: [],
+      currentIndex: 0,
+      answers: {}, // { [questionId]: 0..10 }
+      history: [], // contabilidade pergunta a pergunta com decaimento
+      decayRate: 0.95,
+      results: null,
+      compareFocus: "both", // "both" | "rival" | "nemesis"
+      top6Category: "all", // "all" | "heroes" | "mutants_cosmic" | "villains_anti"
+      audioEnabled: true,
+      confirmFlags: { restart: false, clear: false },
+      revealTimer: null
+    };
+
+    // Toast não-bloqueante
+    let toastTimeout = null;
+    function showToast(msg, color = "#00d4ff") {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastMessage");
+      const dotEl = document.getElementById("toastIndicator");
+      if (!banner || !textEl || !dotEl) return;
+
+      textEl.textContent = msg;
+      dotEl.style.backgroundColor = color;
+      banner.style.borderLeftColor = color;
+      banner.classList.remove("hidden");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3000);
+    }
+
+    // Efeito ripple tátil em todos os botões .hud-btn
+    function setupRippleListener() {
+      document.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest(".hud-btn");
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = "ripple-wave";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    }
+
+    // Persistência segura no localStorage
+    function persistState() {
+      try {
+        const snapshot = {
+          mode: state.mode,
+          questionIds: state.activeQuestions.map((q) => q.id),
+          currentIndex: state.currentIndex,
+          answers: state.answers,
+          history: state.history,
+          results: state.results,
+          audioEnabled: state.audioEnabled
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        // Ignora falhas de quota/privacidade
+      }
+      refreshMenuUI();
+    }
+
+    function restoreState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if ([30, 60, 120].includes(Number(data.mode))) {
+          state.mode = Number(data.mode);
+        }
+        if (Array.isArray(data.questionIds) && data.questionIds.length > 0) {
+          const mapById = new Map(QUESTIONS_BANK.map((q) => [q.id, q]));
+          const restored = data.questionIds.map((id) => mapById.get(id)).filter(Boolean);
+          if (restored.length > 0) state.activeQuestions = restored;
+        }
+        if (typeof data.currentIndex === "number") {
+          state.currentIndex = Math.max(0, data.currentIndex);
+        }
+        if (data.answers && typeof data.answers === "object") {
+          state.answers = data.answers;
+        }
+        if (Array.isArray(data.history)) {
+          state.history = data.history;
+        }
+        if (data.results && typeof data.results === "object") {
+          state.results = data.results;
+        }
+        if (typeof data.audioEnabled === "boolean") {
+          state.audioEnabled = data.audioEnabled;
+        }
+      } catch (err) {
+        // Ignora dados corrompidos
+      }
+    }
+
+    // Constrói lista equilibrada de questões para o modo 30 (6/pilar), 60 (12/pilar) ou 120 (24/pilar)
+    function buildQuestionDeck(modeCount) {
+      const perPillar = Math.floor(modeCount / PILLARS.length);
+      const buckets = PILLARS.map((p) =>
+        QUESTIONS_BANK.filter((q) => q.pillar === p.id).slice(0, perPillar)
+      );
+      const interleaved = [];
+      for (let i = 0; i < perPillar; i++) {
+        for (let p = 0; p < PILLARS.length; p++) {
+          if (buckets[p][i]) interleaved.push(buckets[p][i]);
+        }
+      }
+      return interleaved;
+    }
+
+    // Regista resposta com decaimento anti-repetição
+    function registerAnswer(question, scoreVal) {
+      const clamped = Math.max(0, Math.min(10, Math.round(Number(scoreVal) || 0)));
+      state.answers[question.id] = clamped;
+
+      state.history = state.history.map((item) => ({
+        ...item,
+        weight: Number((item.weight * state.decayRate).toFixed(4))
+      }));
+
+      state.history.push({
+        qId: question.id,
+        pillar: question.pillar,
+        score: clamped,
+        weight: 1.0
+      });
+
+      if (state.history.length > 240) {
+        state.history.shift();
+      }
+    }
+
+    // Calcula vetor 0-10 do utilizador nos 5 pilares
+    function computeUserVector() {
+      const deck = state.activeQuestions.length ? state.activeQuestions : buildQuestionDeck(state.mode);
+      const sums = [0, 0, 0, 0, 0];
+      const counts = [0, 0, 0, 0, 0];
+
+      for (const q of deck) {
+        if (typeof state.answers[q.id] === "number") {
+          sums[q.pillar] += state.answers[q.id];
+          counts[q.pillar] += 1;
+        }
+      }
+
+      return PILLARS.map((p) => {
+        if (counts[p.id] > 0) {
+          return Number((sums[p.id] / counts[p.id]).toFixed(1));
+        }
+        const pillarHist = state.history.filter((h) => h.pillar === p.id);
+        if (pillarHist.length > 0) {
+          const wTotal = pillarHist.reduce((acc, h) => acc + h.score * h.weight, 0);
+          const wDiv = pillarHist.reduce((acc, h) => acc + h.weight, 0) || 1;
+          return Number((wTotal / wDiv).toFixed(1));
+        }
+        return 5.0;
+      });
+    }
+
+    // Motor de Pontuação Concreto e Contabilidade Pergunta a Pergunta
+    function evaluateSpectrum(userVec, modeLabel = `${state.mode} Q`) {
+      const deck = state.activeQuestions.length ? state.activeQuestions : buildQuestionDeck(state.mode);
+      const answeredDeck = deck.filter((q) => typeof state.answers[q.id] === "number");
+
+      // Contabilidade pergunta a pergunta (lideranças #1 e presenças Top-3)
+      const leadsPerChar = new Array(CHARACTERS_50.length).fill(0);
+      const top3PerChar = new Array(CHARACTERS_50.length).fill(0);
+
+      for (const q of answeredDeck) {
+        const uVal = state.answers[q.id];
+        const distList = CHARACTERS_50.map((c, idx) => ({
+          idx,
+          diff: Math.abs(uVal - c.vectors[q.pillar])
+        })).sort((a, b) => a.diff - b.diff);
+
+        const bestDiff = distList[0].diff;
+        for (let r = 0; r < distList.length; r++) {
+          if (distList[r].diff === bestDiff) {
+            leadsPerChar[distList[r].idx] += 1;
+          }
+          if (r < 3) {
+            top3PerChar[distList[r].idx] += 1;
+          }
+        }
+      }
+
+      // Identifica pilares mais fortes do utilizador
+      const rankedPillars = PILLARS.map((p) => ({
+        ...p,
+        userScore: userVec[p.id]
+      })).sort((a, b) => b.userScore - a.userScore);
+
+      const primaryPillar = rankedPillars[0];
+      const secondaryPillar = rankedPillars[1];
+
+      // Classifica os 50 personagens
+      const scoredChars = CHARACTERS_50.map((char, idx) => {
+        let weightedSq = 0;
+        let absDiffSum = 0;
+        let closeCount = 0;
+
+        for (let p = 0; p < 5; p++) {
+          const diff = Math.abs(userVec[p] - char.vectors[p]);
+          absDiffSum += diff;
+          if (diff <= 2.0) closeCount += 1;
+
+          // Pilares com valores marcantes (>= 7.5 ou <= 2.5) têm peso acrescido para evitar resultados genéricos
+          const salience = (userVec[p] >= 7.5 || userVec[p] <= 2.5) ? 1.45 : 1.0;
+          weightedSq += salience * (diff * diff);
+        }
+
+        const peakAlign =
+          Math.abs(userVec[primaryPillar.id] - char.vectors[primaryPillar.id]) * 0.65 +
+          Math.abs(userVec[secondaryPillar.id] - char.vectors[secondaryPillar.id]) * 0.35;
+
+        const rms = Math.sqrt(weightedSq / 5);
+        const totalError = rms * 0.78 + peakAlign * 0.22;
+        const affinityPct = Number(Math.max(5.0, Math.min(99.5, 100 - totalError * 11.2)).toFixed(1));
+
+        return {
+          ...char,
+          affinityPct,
+          absDiffSum: Number(absDiffSum.toFixed(1)),
+          closeCount,
+          leadsCount: leadsPerChar[idx],
+          top3Count: top3PerChar[idx]
+        };
+      }).sort((a, b) => b.affinityPct - a.affinityPct || a.absDiffSum - b.absDiffSum);
+
+      const top1 = scoredChars[0];
+      const nemesis = scoredChars[scoredChars.length - 1];
+
+      // Encontra o pilar mais convergente com #1 e o mais divergente com Nêmesis
+      let bestMatchPillar = PILLARS[0];
+      let minTop1Diff = 99;
+      let maxNemesisPillar = PILLARS[0];
+      let maxNemesisDiff = -1;
+
+      for (const p of PILLARS) {
+        const d1 = Math.abs(userVec[p.id] - top1.vectors[p.id]);
+        if (d1 < minTop1Diff) {
+          minTop1Diff = d1;
+          bestMatchPillar = p;
+        }
+        const dn = Math.abs(userVec[p.id] - nemesis.vectors[p.id]);
+        if (dn > maxNemesisDiff) {
+          maxNemesisDiff = dn;
+          maxNemesisPillar = p;
+        }
+      }
+
+      const archetypeNames = [
+        "Estratega Visionário",
+        "Protetor Empático",
+        "Catalisador Magnético",
+        "Guardião Estoico",
+        "Força Indomável"
+      ];
+
+      return {
+        modeLabel,
+        userVec,
+        ranked: scoredChars,
+        top1,
+        nemesis,
+        archetype: archetypeNames[primaryPillar.id],
+        whyCards: [
+          {
+            tag: "01 • EIXO DOMINANTE",
+            accent: "#f5b727",
+            title: `${primaryPillar.name} (${primaryPillar.userScore.toFixed(1)}/10)`,
+            body: `O teu pilar mais forte é ${primaryPillar.short} (${primaryPillar.userScore.toFixed(1)}/10), secundado por ${secondaryPillar.short} (${secondaryPillar.userScore.toFixed(1)}/10), definindo o arquétipo ${archetypeNames[primaryPillar.id]}.`
+          },
+          {
+            tag: "02 • SINTONIA COM #1",
+            accent: "#00d4ff",
+            title: `Convergência em ${bestMatchPillar.short} (Δ ${minTop1Diff.toFixed(1)} pts)`,
+            body: `Partilhas com ${top1.name} (${top1.civil}) uma sintonia direta em ${bestMatchPillar.short} (${userVec[bestMatchPillar.id].toFixed(1)} vs ${top1.vectors[bestMatchPillar.id]}/10) e proximidade ≤ 2 pts em ${top1.closeCount} de 5 pilares.`
+          },
+          {
+            tag: "03 • CONTRASTE NÊMESIS",
+            accent: "#ed1d24",
+            title: `Divergência em ${maxNemesisPillar.short} (Δ ${maxNemesisDiff.toFixed(1)} pts)`,
+            body: `${nemesis.name} (${nemesis.civil}) surge como o teu Nêmesis no Multiverso devido ao choque direto em ${maxNemesisPillar.short} (${userVec[maxNemesisPillar.id].toFixed(1)} vs ${nemesis.vectors[maxNemesisPillar.id]}/10).`
+          }
+        ]
+      };
+    }
+
+    function createSampleResults() {
+      const sampleVec = [9.2, 6.4, 8.8, 5.5, 8.3];
+      const res = evaluateSpectrum(sampleVec, "EXEMPLO • 120 Q");
+      res.top1.leadsCount = 44;
+      res.top1.top3Count = 87;
+      return res;
+    }
+
+    // 7. Navegação entre Vistas
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById("viewMenu").classList.toggle("hidden", viewName !== "menu");
+      document.getElementById("viewQuiz").classList.toggle("hidden", viewName !== "quiz");
+      document.getElementById("viewReveal").classList.toggle("hidden", viewName !== "reveal");
+      document.getElementById("viewResults").classList.toggle("hidden", viewName !== "results");
+      document.getElementById("viewCatalog").classList.toggle("hidden", viewName !== "catalog");
+
+      if (viewName === "menu") {
+        renderMenuPillars();
+        refreshMenuUI();
+      } else if (viewName === "quiz") {
+        renderQuizView();
+      } else if (viewName === "results") {
+        if (!state.results) {
+          state.results = evaluateSpectrum(computeUserVector());
+        }
+        renderResultsView(state.results);
+      } else if (viewName === "catalog") {
+        renderCatalogView();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 8. Renderização do Menu Inicial
+    function renderMenuPillars() {
+      const container = document.getElementById("menuPillarsContainer");
+      if (!container) return;
+
+      container.innerHTML = PILLARS.map((p) => `
+        <div class="hud-subcard p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="h-3 w-3 rounded-sm shrink-0" style="background-color: ${p.color}; box-shadow: 0 0 8px ${p.color};"></span>
+              <span class="text-xs sm:text-sm font-extrabold text-white">${p.name}</span>
+            </div>
+            <span class="rounded bg-white/10 px-2 py-0.5 font-mono-hud text-[11px] font-bold" style="color: ${p.color};">24 Q</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-400">${p.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function refreshMenuUI() {
+      document.querySelectorAll(".mode-card").forEach((card) => {
+        const m = Number(card.dataset.mode);
+        card.classList.toggle("active-mode", m === state.mode);
+      });
+
+      const modeBadge = document.getElementById("menuModeBadge");
+      if (modeBadge) modeBadge.textContent = `${state.mode} QUESTÕES`;
+
+      const answeredCount = Object.keys(state.answers).length;
+      const totalTarget = state.activeQuestions.length || state.mode;
+      const pct = totalTarget > 0 ? Math.min(100, Math.round((answeredCount / totalTarget) * 100)) : 0;
+
+      const statusLabel = document.getElementById("savedStatusLabel");
+      const statusPct = document.getElementById("savedStatusPct");
+      const continueBtn = document.getElementById("btnContinueTest");
+      const continueLabel = document.getElementById("btnContinueLabel");
+
+      if (continueLabel) continueLabel.textContent = `Continuar (${answeredCount})`;
+
+      if (answeredCount > 0) {
+        if (statusLabel) statusLabel.textContent = `Sessão guardada: ${answeredCount} de ${totalTarget} questões respondidas.`;
+        if (statusPct) statusPct.textContent = `${pct}%`;
+        if (continueBtn) continueBtn.disabled = false;
+      } else {
+        if (statusLabel) statusLabel.textContent = "Sem respostas guardadas de momento.";
+        if (statusPct) statusPct.textContent = "0%";
+        if (continueBtn) continueBtn.disabled = true;
+      }
+
+      const audioText = document.getElementById("audioStateText");
+      const audioDot = document.getElementById("audioStateDot");
+      if (audioText && audioDot) {
+        audioText.textContent = state.audioEnabled ? "ÁUDIO HUD: ON" : "ÁUDIO HUD: OFF";
+        audioDot.style.backgroundColor = state.audioEnabled ? "#10b981" : "#64748b";
+      }
+    }
+
+    // 9. Renderização e Controlo do Questionário (Escala 0-10)
+    function initScaleButtons() {
+      const wrap = document.getElementById("quizScaleButtons");
+      if (!wrap || wrap.children.length > 0) return;
+
+      for (let val = 0; val <= 10; val++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.val = String(val);
+        btn.textContent = String(val);
+        btn.className = "scale-num-btn hud-btn border border-white/10 bg-[#151724] py-2 font-mono-hud text-xs sm:text-sm font-extrabold text-slate-200 hover:border-[#00d4ff]/60 hover:text-white";
+        btn.addEventListener("click", () => {
+          AudioHUD.select();
+          selectScoreOnCurrent(val, true);
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    function updateScaleHighlight(val) {
+      const range = document.getElementById("quizRangeInput");
+      const numDisplay = document.getElementById("quizValueNumber");
+      if (range) range.value = String(val);
+      if (numDisplay) numDisplay.textContent = String(val);
+
+      document.querySelectorAll(".scale-num-btn").forEach((btn) => {
+        const active = Number(btn.dataset.val) === Number(val);
+        btn.classList.toggle("bg-[#00d4ff]", active);
+        btn.classList.toggle("text-[#050509]", active);
+        btn.classList.toggle("border-[#00d4ff]", active);
+        btn.classList.toggle("bg-[#151724]", !active);
+        btn.classList.toggle("text-slate-200", !active);
+      });
+    }
+
+    function selectScoreOnCurrent(val, autoNext = false) {
+      const q = state.activeQuestions[state.currentIndex];
+      if (!q) return;
+      registerAnswer(q, val);
+      persistState();
+      updateScaleHighlight(val);
+
+      if (autoNext) {
+        setTimeout(() => {
+          if (state.currentIndex < state.activeQuestions.length - 1) {
+            state.currentIndex += 1;
+            renderQuizView();
+          } else {
+            completeQuiz();
+          }
+        }, 135);
+      }
+    }
+
+    function renderQuizView() {
+      initScaleButtons();
+      if (!state.activeQuestions.length) {
+        state.activeQuestions = buildQuestionDeck(state.mode);
+      }
+
+      const total = state.activeQuestions.length;
+      state.currentIndex = Math.max(0, Math.min(total - 1, state.currentIndex));
+      const q = state.activeQuestions[state.currentIndex];
+      const pillar = PILLARS[q.pillar];
+
+      const answered = Object.keys(state.answers).length;
+      const pct = Math.round((answered / total) * 100);
+
+      document.getElementById("quizModePill").textContent = `MODO ${state.mode}`;
+      const pillarPill = document.getElementById("quizPillarPill");
+      pillarPill.textContent = pillar.name;
+      pillarPill.style.backgroundColor = `${pillar.color}22`;
+      pillarPill.style.border = `1px solid ${pillar.color}66`;
+      pillarPill.style.color = pillar.color;
+
+      document.getElementById("quizProgressCount").textContent = `Questão ${state.currentIndex + 1} / ${total}`;
+      document.getElementById("quizProgressPct").textContent = `${pct}%`;
+      document.getElementById("quizProgressFill").style.width = `${pct}%`;
+      document.getElementById("quizPromptText").textContent = q.text;
+
+      const currentVal = typeof state.answers[q.id] === "number" ? state.answers[q.id] : 5;
+      updateScaleHighlight(currentVal);
+
+      document.getElementById("btnPrevQuestion").disabled = state.currentIndex === 0;
+      document.getElementById("btnNextQuestion").textContent =
+        state.currentIndex === total - 1 ? "Concluir Avaliação ✓" : "Seguinte →";
+    }
+
+    function completeQuiz() {
+      AudioHUD.success();
+      const userVec = computeUserVector();
+      state.results = evaluateSpectrum(userVec, `${state.mode} Q`);
+      persistState();
+      runRevealSequence();
+    }
+
+    // 10. Sequência Curta de Revelação
+    function runRevealSequence() {
+      switchView("reveal");
+      const bar = document.getElementById("revealBar");
+      const headline = document.getElementById("revealHeadline");
+      const subline = document.getElementById("revealSubline");
+
+      const stages = [
+        { w: "45%", h: "A consolidar os 5 pilares psicológicos...", s: "Intelecto, Coração, Carisma, Disciplina e Audácia calibrados." },
+        { w: "80%", h: "A cruzar vetores com os 50 ícones Marvel...", s: "A calcular convergências #1 e oposto Nêmesis." },
+        { w: "100%", h: "Dossiê Multiversal Pronto!", s: "A abrir resultados detalhados." }
+      ];
+
+      let idx = 0;
+      if (bar) bar.style.width = "20%";
+      clearInterval(state.revealTimer);
+      state.revealTimer = setInterval(() => {
+        if (idx < stages.length) {
+          const st = stages[idx++];
+          if (bar) bar.style.width = st.w;
+          if (headline) headline.textContent = st.h;
+          if (subline) subline.textContent = st.s;
+          AudioHUD.select();
+        } else {
+          clearInterval(state.revealTimer);
+          switchView("results");
+        }
+      }, 380);
+    }
+
+    // 11. Renderização do Dossiê de Resultados
+    function renderResultsView(res) {
+      if (!res) return;
+      const { top1, nemesis, userVec } = res;
+
+      document.getElementById("resTopHeroName").textContent = top1.name;
+      document.getElementById("resTopCivilIdentity").textContent = `Identidade Civil: ${top1.civil}`;
+      document.getElementById("resTopFactionBadge").textContent = top1.faction;
+      document.getElementById("resTopDescription").textContent = top1.desc;
+      document.getElementById("resAffinityValue").textContent = `${top1.affinityPct.toFixed(1)}%`;
+      document.getElementById("resModeTag").textContent = res.modeLabel;
+
+      document.getElementById("metricLeads").textContent = `${top1.leadsCount} Q`;
+      document.getElementById("metricTop3").textContent = `${top1.top3Count} Q`;
+      document.getElementById("metricClose").textContent = `${top1.closeCount} / 5`;
+
+      PortraitVerifier.loadPortrait(
+        document.getElementById("resTopPortraitFrame"),
+        document.getElementById("resTopPortraitImg"),
+        top1
+      );
+
+      // Bloco "Porquê este resultado"
+      document.getElementById("whyArchetypePill").textContent = `ARQUÉTIPO: ${res.archetype.toUpperCase()}`;
+      const whyBox = document.getElementById("whyExplanationBox");
+      whyBox.innerHTML = res.whyCards.map((card) => `
+        <div class="hud-subcard p-4 space-y-1.5" style="border-left: 4px solid ${card.accent};">
+          <div class="font-mono-hud text-[11px] font-bold uppercase tracking-wider" style="color: ${card.accent};">${card.tag}</div>
+          <h3 class="text-sm font-extrabold text-white">${card.title}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${card.body}</p>
+        </div>
+      `).join("");
+
+      // Comparação nos 5 pilares (Tu vs #1 & Nêmesis)
+      document.getElementById("legendTop1Name").textContent = `${top1.name} (${top1.civil})`;
+      document.getElementById("legendNemesisName").textContent = `${nemesis.name} (${nemesis.civil})`;
+
+      document.querySelectorAll(".focus-tab").forEach((tab) => {
+        const active = tab.dataset.focus === state.compareFocus;
+        tab.classList.toggle("bg-[#00d4ff]", active);
+        tab.classList.toggle("text-[#050509]", active);
+        tab.classList.toggle("font-extrabold", active);
+        tab.classList.toggle("text-slate-300", !active);
+        tab.classList.toggle("font-bold", !active);
+      });
+
+      const showTop1 = state.compareFocus === "both" || state.compareFocus === "rival";
+      const showNemesis = state.compareFocus === "both" || state.compareFocus === "nemesis";
+      document.getElementById("legendTop1Wrap").classList.toggle("opacity-35", !showTop1);
+      document.getElementById("legendNemesisWrap").classList.toggle("opacity-35", !showNemesis);
+
+      const compareRows = document.getElementById("pillarsCompareRows");
+      compareRows.innerHTML = PILLARS.map((p) => {
+        const uVal = userVec[p.id];
+        const rVal = top1.vectors[p.id];
+        const nVal = nemesis.vectors[p.id];
+
+        const uPct = Math.max(0, Math.min(100, (uVal / 10) * 100));
+        const rPct = Math.max(0, Math.min(100, (rVal / 10) * 100));
+        const nPct = Math.max(0, Math.min(100, (nVal / 10) * 100));
+
+        const diff1 = (uVal - rVal).toFixed(1);
+        const diffN = (uVal - nVal).toFixed(1);
+
+        return `
+          <div class="hud-subcard p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full" style="background-color: ${p.color};"></span>
+                <span class="text-sm font-extrabold text-white">${p.name}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 font-mono-hud text-xs">
+                <span class="rounded bg-white/10 px-2 py-0.5 font-bold text-white">Tu: ${uVal.toFixed(1)}</span>
+                ${showTop1 ? `<span class="rounded bg-[#00d4ff]/15 px-2 py-0.5 font-bold text-[#00d4ff]">#1: ${rVal} (${Number(diff1) >= 0 ? "+" + diff1 : diff1})</span>` : ""}
+                ${showNemesis ? `<span class="rounded bg-[#ed1d24]/15 px-2 py-0.5 font-bold text-[#ff6b70]">Nêmesis: ${nVal} (${Number(diffN) >= 0 ? "+" + diffN : diffN})</span>` : ""}
+              </div>
+            </div>
+
+            <div class="pillar-bar-track">
+              <div class="pillar-bar-user bg-gradient-to-r ${p.gradient}" style="width: ${uPct}%;"></div>
+              ${showTop1 ? `<div class="pillar-dot dot-rival" style="left: ${rPct}%;" title="${top1.name}: ${rVal}/10"></div>` : ""}
+              ${showNemesis ? `<div class="pillar-dot dot-nemesis" style="left: ${nPct}%;" title="${nemesis.name}: ${nVal}/10"></div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderTop6Cards(res);
+      renderNemesisCard(res);
+    }
+
+    function renderTop6Cards(res = state.results) {
+      const grid = document.getElementById("top6CardsGrid");
+      if (!grid || !res) return;
+
+      document.querySelectorAll(".top6-cat-btn").forEach((btn) => {
+        const active = btn.dataset.cat === state.top6Category;
+        btn.classList.toggle("border-[#00d4ff]/50", active);
+        btn.classList.toggle("bg-[#00d4ff]/20", active);
+        btn.classList.toggle("text-[#00d4ff]", active);
+        btn.classList.toggle("border-white/10", !active);
+        btn.classList.toggle("bg-white/5", !active);
+        btn.classList.toggle("text-slate-300", !active);
+      });
+
+      const list = res.ranked
+        .filter((c) => state.top6Category === "all" || c.category === state.top6Category)
+        .slice(0, 6);
+
+      grid.innerHTML = list.map((char, idx) => `
+        <article data-char-id="${char.id}" class="top6-item-card cursor-pointer hud-subcard p-4 flex items-center gap-3.5">
+          <div id="top6Frame_${char.id}" class="portrait-box photo-empty-clean h-20 w-20 shrink-0">
+            <img id="top6Img_${char.id}" alt="Ilustração de ${char.name}" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-hud text-xs font-black text-[#f5b727]">#${idx + 1}</span>
+              <span class="rounded bg-[#00d4ff]/15 px-2 py-0.5 font-mono-hud text-xs font-extrabold text-[#00d4ff]">${char.affinityPct.toFixed(1)}%</span>
+            </div>
+            <h3 class="mt-0.5 truncate text-sm font-extrabold text-white">${char.name}</h3>
+            <p class="truncate font-mono-hud text-[11px] text-slate-400">${char.civil}</p>
+            <p class="mt-1 truncate text-[11px] text-slate-300">${char.faction}</p>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".top6-item-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const cid = Number(card.dataset.charId);
+          AudioHUD.select();
+          openInspectModal(cid);
+        });
+      });
+
+      for (const char of list) {
+        PortraitVerifier.loadPortrait(
+          document.getElementById(`top6Frame_${char.id}`),
+          document.getElementById(`top6Img_${char.id}`),
+          char
+        );
+      }
+    }
+
+    function renderNemesisCard(res) {
+      const { nemesis, userVec } = res;
+      document.getElementById("nemesisTitleName").textContent = nemesis.name;
+      document.getElementById("nemesisCivilText").textContent = `Identidade Civil: ${nemesis.civil} • ${nemesis.faction}`;
+      document.getElementById("nemesisDescText").textContent = nemesis.desc;
+      document.getElementById("nemesisAffinityPill").textContent = `Afinidade: ${nemesis.affinityPct.toFixed(1)}%`;
+
+      let maxGap = -1;
+      let maxPillar = PILLARS[0];
+      for (const p of PILLARS) {
+        const g = Math.abs(userVec[p.id] - nemesis.vectors[p.id]);
+        if (g > maxGap) {
+          maxGap = g;
+          maxPillar = p;
+        }
+      }
+      document.getElementById("nemesisDivergencePill").textContent = `Maior Divergência: ${maxPillar.short} (${maxGap.toFixed(1)} pts)`;
+
+      PortraitVerifier.loadPortrait(
+        document.getElementById("nemesisPortraitFrame"),
+        document.getElementById("nemesisPortraitImg"),
+        nemesis
+      );
+
+      const mini = document.getElementById("nemesisPillarsMiniGrid");
+      mini.innerHTML = PILLARS.map((p) => `
+        <div class="rounded-lg border border-white/10 bg-black/45 p-2 text-center">
+          <div class="text-[10px] font-bold text-slate-400">${p.short}</div>
+          <div class="mt-1 font-mono-hud text-xs font-black text-[#ff6b70]">${nemesis.vectors[p.id]}</div>
+          <div class="text-[9px] text-slate-500">vs ${userVec[p.id].toFixed(1)}</div>
+        </div>
+      `).join("");
+    }
+
+    // 12. Modal de Inspeção Detalhada (Top 6 e Catálogo)
+    function openInspectModal(charId) {
+      if (!state.results) {
+        state.results = evaluateSpectrum(computeUserVector());
+      }
+      const res = state.results;
+      const rankIdx = res.ranked.findIndex((c) => c.id === charId);
+      const char = rankIdx >= 0 ? res.ranked[rankIdx] : res.ranked[0];
+      const userVec = res.userVec;
+
+      document.getElementById("modalRankBadge").textContent = `#${rankIdx + 1} no Espectro`;
+      document.getElementById("modalAffinityBadge").textContent = `${char.affinityPct.toFixed(1)}% Afinidade`;
+      document.getElementById("modalCharName").textContent = char.name;
+      document.getElementById("modalCharCivil").textContent = `${char.civil} • ${char.faction}`;
+      document.getElementById("modalCharDesc").textContent = char.desc;
+
+      PortraitVerifier.loadPortrait(
+        document.getElementById("modalPortraitFrame"),
+        document.getElementById("modalPortraitImg"),
+        char
+      );
+
+      const barsContainer = document.getElementById("modalPillarsBars");
+      barsContainer.innerHTML = PILLARS.map((p) => {
+        const uVal = userVec[p.id];
+        const cVal = char.vectors[p.id];
+        const uPct = (uVal / 10) * 100;
+        const cPct = (cVal / 10) * 100;
+        const delta = (uVal - cVal).toFixed(1);
+
+        return `
+          <div class="rounded-lg border border-white/10 bg-black/40 p-3">
+            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <span class="font-extrabold text-white">${p.name}</span>
+              <div class="font-mono-hud flex items-center gap-2">
+                <span class="text-slate-200">Tu: <strong>${uVal.toFixed(1)}</strong></span>
+                <span class="text-[#00d4ff]">${char.name}: <strong>${cVal}</strong> (${Number(delta) >= 0 ? "+" + delta : delta})</span>
+              </div>
+            </div>
+            <div class="pillar-bar-track">
+              <div class="pillar-bar-user bg-gradient-to-r ${p.gradient}" style="width: ${uPct}%;"></div>
+              <div class="pillar-dot dot-rival" style="left: ${cPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const modal = document.getElementById("inspectModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeInspectModal() {
+      const modal = document.getElementById("inspectModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // 13. Catálogo dos 50 Personagens
+    function renderCatalogView() {
+      const grid = document.getElementById("catalogItemsGrid");
+      const query = (document.getElementById("catalogSearchBox")?.value || "").trim().toLowerCase();
+      const cat = document.getElementById("catalogCategoryFilter")?.value || "all";
+
+      const filtered = CHARACTERS_50.filter((c) => {
+        const okCat = cat === "all" || c.category === cat;
+        const okQuery =
+          !query ||
+          c.name.toLowerCase().includes(query) ||
+          c.civil.toLowerCase().includes(query) ||
+          c.faction.toLowerCase().includes(query);
+        return okCat && okQuery;
+      });
+
+      document.getElementById("catalogCounterText").textContent =
+        `A mostrar ${filtered.length} de ${CHARACTERS_50.length} personagens emblemáticos`;
+
+      grid.innerHTML = filtered.map((char) => `
+        <article data-char-id="${char.id}" class="catalog-card-item cursor-pointer hud-subcard p-4 flex items-center gap-3.5">
+          <div id="catFrame_${char.id}" class="portrait-box photo-empty-clean h-16 w-16 shrink-0">
+            <img id="catImg_${char.id}" alt="Ilustração de ${char.name}" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-sm font-extrabold text-white">${char.name}</h3>
+            <p class="truncate font-mono-hud text-[11px] text-[#00d4ff]">${char.civil}</p>
+            <div class="mt-1.5 flex flex-wrap gap-1 font-mono-hud text-[10px] text-slate-300">
+              <span class="rounded bg-white/10 px-1.5 py-0.5">I:${char.vectors[0]}</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5">Co:${char.vectors[1]}</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5">Ca:${char.vectors[2]}</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5">D:${char.vectors[3]}</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5">A:${char.vectors[4]}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".catalog-card-item").forEach((card) => {
+        card.addEventListener("click", () => {
+          const cid = Number(card.dataset.charId);
+          AudioHUD.select();
+          openInspectModal(cid);
+        });
+      });
+
+      for (const char of filtered) {
+        PortraitVerifier.loadPortrait(
+          document.getElementById(`catFrame_${char.id}`),
+          document.getElementById(`catImg_${char.id}`),
+          char
+        );
+      }
+    }
+
+    // 14. Copiar Resumo dos Resultados
+    function copySummaryText() {
+      const res = state.results || evaluateSpectrum(computeUserVector());
+      const text = [
+        `MARVEL-ESPECTRO XL (${res.modeLabel})`,
+        `Correspondência #1: ${res.top1.name} (${res.top1.civil}) — ${res.top1.affinityPct.toFixed(1)}% de afinidade`,
+        `Arquétipo: ${res.archetype} | Lideranças #1: ${res.top1.leadsCount} Q | Top-3: ${res.top1.top3Count} Q`,
+        `Nêmesis no Multiverso: ${res.nemesis.name} (${res.nemesis.civil}) — ${res.nemesis.affinityPct.toFixed(1)}%`,
+        `5 Pilares (0-10): Intelecto ${res.userVec[0]} | Coração ${res.userVec[1]} | Carisma ${res.userVec[2]} | Disciplina ${res.userVec[3]} | Audácia ${res.userVec[4]}`
+      ].join("\n");
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        AudioHUD.success();
+        showToast("Resumo do dossiê copiado para a área de transferência.", "#10b981");
+      } catch (err) {
+        showToast("Não foi possível copiar o resumo.", "#ed1d24");
+      }
+    }
+
+    // 15. Confirmação em 2 Cliques
+    function triggerTwoClickConfirm(key, btnEl, normalLabel, confirmLabel, onConfirm) {
+      if (!state.confirmFlags[key]) {
+        state.confirmFlags[key] = true;
+        btnEl.textContent = confirmLabel;
+        btnEl.classList.add("border-rose-500", "text-rose-200");
+        showToast("Clica novamente para confirmar esta ação.", "#f5b727");
+        setTimeout(() => {
+          if (state.confirmFlags[key]) {
+            state.confirmFlags[key] = false;
+            btnEl.textContent = normalLabel;
+            btnEl.classList.remove("border-rose-500", "text-rose-200");
+          }
+        }, 3500);
+      } else {
+        state.confirmFlags[key] = false;
+        btnEl.textContent = normalLabel;
+        btnEl.classList.remove("border-rose-500", "text-rose-200");
+        onConfirm();
+      }
+    }
+
+    // 16. Ligação de Todos os Eventos
+    function bindAllEvents() {
+      setupRippleListener();
+
+      document.getElementById("headerLogoBtn").addEventListener("click", () => {
+        AudioHUD.click();
+        switchView("menu");
+      });
+
+      document.getElementById("headerMenuBtn").addEventListener("click", () => {
+        AudioHUD.click();
+        switchView("menu");
+      });
+
+      document.getElementById("headerCatalogBtn").addEventListener("click", () => {
+        AudioHUD.click();
+        switchView("catalog");
+      });
+
+      document.getElementById("headerAudioBtn").addEventListener("click", () => {
+        state.audioEnabled = !state.audioEnabled;
+        persistState();
+        if (state.audioEnabled) AudioHUD.select();
+        showToast(state.audioEnabled ? "Áudio HUD ativado." : "Áudio HUD desativado.", "#00d4ff");
+      });
+
+      // Modos 30 / 60 / 120
+      document.querySelectorAll(".mode-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          AudioHUD.select();
+          state.mode = Number(card.dataset.mode) || 120;
+          persistState();
+        });
+      });
+
+      // Comandos do Menu
+      document.getElementById("btnStartTest").addEventListener("click", () => {
+        AudioHUD.success();
+        state.activeQuestions = buildQuestionDeck(state.mode);
+        state.currentIndex = 0;
+        state.answers = {};
+        state.history = [];
+        persistState();
+        switchView("quiz");
+        showToast(`Avaliação iniciada (${state.mode} questões).`, "#00d4ff");
+      });
+
+      document.getElementById("btnContinueTest").addEventListener("click", () => {
+        if (!state.activeQuestions.length) {
+          state.activeQuestions = buildQuestionDeck(state.mode);
+        }
+        const nextIdx = state.activeQuestions.findIndex((q) => typeof state.answers[q.id] !== "number");
+        if (nextIdx >= 0) state.currentIndex = nextIdx;
+        AudioHUD.click();
+        persistState();
+        switchView("quiz");
+      });
+
+      document.getElementById("btnSampleResult").addEventListener("click", () => {
+        AudioHUD.success();
+        state.results = createSampleResults();
+        switchView("results");
+        showToast("A apresentar exemplo de resultado.", "#f5b727");
+      });
+
+      const restartBtn = document.getElementById("btnRestartTwoClick");
+      restartBtn.addEventListener("click", () => {
+        triggerTwoClickConfirm("restart", restartBtn, "Recomeçar", "Confirmar Recomeçar?", () => {
+          state.activeQuestions = buildQuestionDeck(state.mode);
+          state.currentIndex = 0;
+          state.answers = {};
+          state.history = [];
+          persistState();
+          AudioHUD.success();
+          switchView("quiz");
+        });
+      });
+
+      const clearBtn = document.getElementById("btnClearTwoClick");
+      clearBtn.addEventListener("click", () => {
+        triggerTwoClickConfirm("clear", clearBtn, "Limpar Progresso", "Confirmar Limpeza?", () => {
+          state.answers = {};
+          state.history = [];
+          state.currentIndex = 0;
+          state.results = null;
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {}
+          refreshMenuUI();
+          AudioHUD.click();
+          showToast("Progresso local removido.", "#ed1d24");
+        });
+      });
+
+      // Controlos do Questionário
+      const rangeInput = document.getElementById("quizRangeInput");
+      rangeInput.addEventListener("input", (e) => {
+        updateScaleHighlight(Number(e.target.value));
+      });
+      rangeInput.addEventListener("change", (e) => {
+        AudioHUD.select();
+        selectScoreOnCurrent(Number(e.target.value), false);
+      });
+
+      document.getElementById("btnPrevQuestion").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          AudioHUD.click();
+          state.currentIndex -= 1;
+          persistState();
+          renderQuizView();
+        }
+      });
+
+      document.getElementById("btnNextQuestion").addEventListener("click", () => {
+        const q = state.activeQuestions[state.currentIndex];
+        const currentVal = Number(document.getElementById("quizRangeInput").value || 5);
+        if (q && typeof state.answers[q.id] !== "number") {
+          registerAnswer(q, currentVal);
+        }
+        if (state.currentIndex < state.activeQuestions.length - 1) {
+          AudioHUD.click();
+          state.currentIndex += 1;
+          persistState();
+          renderQuizView();
+        } else {
+          completeQuiz();
+        }
+      });
+
+      document.getElementById("btnRandomFill").addEventListener("click", () => {
+        AudioHUD.success();
+        for (const q of state.activeQuestions) {
+          registerAnswer(q, Math.floor(Math.random() * 11));
+        }
+        persistState();
+        completeQuiz();
+        showToast("Respostas aleatórias preenchidas.", "#f5b727");
+      });
+
+      document.getElementById("btnFinishNow").addEventListener("click", completeQuiz);
+
+      document.getElementById("btnQuizBackMenu").addEventListener("click", () => {
+        AudioHUD.click();
+        persistState();
+        switchView("menu");
+      });
+
+      // Revelação
+      document.getElementById("btnSkipReveal").addEventListener("click", () => {
+        clearInterval(state.revealTimer);
+        AudioHUD.click();
+        switchView("results");
+      });
+
+      // Resultados
+      document.getElementById("btnCopySummary").addEventListener("click", copySummaryText);
+
+      document.getElementById("btnResultsRetake").addEventListener("click", () => {
+        AudioHUD.click();
+        state.activeQuestions = buildQuestionDeck(state.mode);
+        state.currentIndex = 0;
+        state.answers = {};
+        state.history = [];
+        persistState();
+        switchView("quiz");
+      });
+
+      document.getElementById("btnResultsMenu").addEventListener("click", () => {
+        AudioHUD.click();
+        switchView("menu");
+      });
+
+      document.querySelectorAll(".focus-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          AudioHUD.select();
+          state.compareFocus = tab.dataset.focus || "both";
+          if (state.results) renderResultsView(state.results);
+        });
+      });
+
+      document.querySelectorAll(".top6-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioHUD.select();
+          state.top6Category = btn.dataset.cat || "all";
+          renderTop6Cards(state.results);
+        });
+      });
+
+      // Catálogo e Modal
+      document.getElementById("catalogSearchBox").addEventListener("input", renderCatalogView);
+      document.getElementById("catalogCategoryFilter").addEventListener("change", renderCatalogView);
+      document.getElementById("btnCloseCatalog").addEventListener("click", () => {
+        AudioHUD.click();
+        switchView("menu");
+      });
+
+      document.getElementById("btnCloseInspectModal").addEventListener("click", closeInspectModal);
+      document.getElementById("btnModalDone").addEventListener("click", closeInspectModal);
+      document.getElementById("inspectModal").addEventListener("click", (e) => {
+        if (e.target.id === "inspectModal") closeInspectModal();
+      });
+
+      // Atalhos de Teclado
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeInspectModal();
+          return;
+        }
+        if (state.view !== "quiz") return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        if (e.key >= "0" && e.key <= "9") {
+          e.preventDefault();
+          AudioHUD.select();
+          selectScoreOnCurrent(Number(e.key), true);
+        } else if (e.key.toLowerCase() === "a") {
+          e.preventDefault();
+          AudioHUD.select();
+          selectScoreOnCurrent(10, true);
+        } else if (e.key === "ArrowLeft") {
+          if (state.currentIndex > 0) {
+            e.preventDefault();
+            AudioHUD.click();
+            state.currentIndex -= 1;
+            persistState();
+            renderQuizView();
+          }
+        } else if (e.key === "ArrowRight" || e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("btnNextQuestion").click();
+        }
+      });
+    }
+
+    // 17. Arranque Seguro
+    window.addEventListener("DOMContentLoaded", () => {
+      restoreState();
+      if (!state.activeQuestions.length) {
+        state.activeQuestions = buildQuestionDeck(state.mode);
+      }
+      bindAllEvents();
+      renderMenuPillars();
+      refreshMenuUI();
+    });
+  </script>
+</body>
+</html>
